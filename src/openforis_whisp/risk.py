@@ -307,9 +307,9 @@ def whisp_risk(
         Ind_07_planted_plantations_2020, Ind_08_planted_plantations_after_2020,
         Ind_09_treecover_after_2020 and Ind_11_logging_concession_before_2020 are kept in the output for
         existing users; no decision tree reads them (their thresholds, input columns and names can still be set as before).
-        The 2020 forest type indicators (5, 6, 14 and 16) keep 10%, like tree cover in the crop decision trees: they
-        also open the timber decision tree's forest gate, which stays sensitive so that any forest is checked for
-        changes after 2020, and a yes leads to a low outcome only when no change after 2020 is found.
+        The 2020 forest type indicators (5, 6, 14 and 16) keep 10%, like Ind_01_treecover: they are asked only on
+        plots that Ind_01_treecover calls forest, and a yes leads to a low outcome only when no change after 2020
+        is found.
 
     Returns:
         pd.DataFrame: DataFrame with added risk columns.
@@ -341,7 +341,7 @@ def whisp_risk(
 
     # Get indicator columns (now includes custom bands)
     if ind_1_input_columns is None:
-        # also the tree cover part of the timber forest gate, so its rows carry use_for_risk_timber=1 too
+        # also the "Forest in 2020?" question of the timber decision tree, so its rows carry use_for_risk_timber=1 too
         ind_1_input_columns = get_cols_ind_01_treecover(filtered_lookup_gee_datasets_df)
     if ind_2_input_columns is None:
         # Union of pcrop + acrop commodity datasets. The two LUT columns are currently held
@@ -857,13 +857,7 @@ DECISION_TREES = {
             "agriculture_2020": "Agriculture in 2020?",
         },
         "columns": {
-            "forest_2020": [
-                "Ind_01_treecover",
-                "Ind_05_primary_2020",
-                "Ind_06_nat_reg_forest_2020",
-                "Ind_14_planted_forest_2020",
-                "Ind_16_plantation_forest_2020",
-            ],
+            "forest_2020": ["Ind_01_treecover"],
             "agri_after_2020": ["Ind_10_agri_after_2020"],
             "primary_2020": ["Ind_05_primary_2020"],
             "plantation_forest_gain_after_2020": [
@@ -934,8 +928,8 @@ def add_risk_timber_col(
     the class that marks degradation.
 
     The questions, in order:
-    - Forest in 2020? Ind_01_treecover, Ind_05_primary_2020, Ind_06_nat_reg_forest_2020,
-      Ind_14_planted_forest_2020 or Ind_16_plantation_forest_2020, each an indicator read as it is.
+    - Forest in 2020? Ind_01_treecover, the same question as in the crop decision trees. A forest type map on
+      its own does not make a plot forest: the forest types are asked on plots this calls forest.
     - Not forest in 2020: other land 2020 (Ind_12_other_land_2020) gives low (nothing after 2020 matters
       for land that was not forest in 2020); otherwise agriculture
       2020 (Ind_02_commodities or Ind_15_cropland_2020) gives low, else more info.
@@ -974,13 +968,9 @@ def add_risk_timber_col(
         )
         plantation_2020 = row[ind_16_name] == high_name
         treecover_2020 = row[ind_1_name] == high_name
-        # "Forest in 2020?" gate: tree cover (Ind_01, shared with the crop decision trees) OR a 2020 forest
-        # type (primary, regenerating, planted or plantation forest), so any forest evidence sends the plot to
-        # the forest half, where its deforestation and degradation are checked. Each is an indicator read as it
-        # is, so anyone can rebuild the gate from the output columns.
-        forest_2020 = (
-            treecover_2020 or primary_2020 or regen_planted_2020 or plantation_2020
-        )
+        # "Forest in 2020?": Ind_01_treecover, the same question as in the crop decision trees, so a plot is
+        # forest for every commodity or for none. The forest types below are asked on plots it calls forest.
+        forest_2020 = treecover_2020
 
         yes_locals = {
             "forest_2020": forest_2020,
