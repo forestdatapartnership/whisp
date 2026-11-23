@@ -51,7 +51,7 @@
 
   For all commodities:
 
-  1) Was there tree cover in 2020? (`Ind_01_treecover`)
+  1) Was there forest in 2020? (`Ind_01_treecover`; the name dates from when it read tree cover maps, it now reads forest maps)
   2) Were there commodities or other agricultural uses in 2020? (`Ind_02_commodities`)
   3) Were there disturbances (degradation or deforestation) until 2020-12-31? (`Ind_03_disturbance_before_2020`)
   4) Were there disturbances from 2021-01-01 onward? (`Ind_04_disturbance_after_2020`)

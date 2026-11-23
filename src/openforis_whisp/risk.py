@@ -805,7 +805,7 @@ ACROP_ROOT_TREE = {
 }
 
 _CROP_LABELS = {
-    "treecover_2020": "Tree cover in 2020?",
+    "treecover_2020": "Forest in 2020?",
     "commodities_2020": "Commodity / agriculture in 2020?",
     "disturbance_before_2020": "Disturbance before 2020?",
     "disturbance_after_2020": "Disturbance after 2020?",
