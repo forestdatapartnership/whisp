@@ -154,7 +154,7 @@ def test_timber_decision_tree_terminals() -> None:
             **{_IND_12: "yes", _IND_13: "yes"},
         ),
         _timber_row(
-            # still other land is worked out from other land 2020, so "changed" is not reached
+            # other land in 2020 gives low whatever came after 2020
             "nonforest_other_land_without_later_other_land",
             "low",
             "low: other land 2020 (stable)",

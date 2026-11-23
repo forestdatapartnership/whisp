@@ -666,15 +666,8 @@ TIMBER_ROOT_TREE = {
     "q": "forest_2020",
     "no": {  # non-forest half: no forest in 2020, so nothing to deforest/degrade
         "q": "other_land_2020",
-        "yes": {
-            # still other land is worked out: for land that was not forest in 2020 nothing after 2020
-            # matters, so it is yes wherever other land 2020 is (its "no" is not reached)
-            "q": "other_land_still_2025",
-            "yes": _timber_leaf("low", "low: other land 2020 (stable)"),
-            "no": _timber_leaf(
-                "more_info_needed", "more-info: other land 2020 changed"
-            ),
-        },
+        # other land in 2020 gives low: for land that was not forest in 2020 nothing after 2020 matters
+        "yes": _timber_leaf("low", "low: other land 2020 (stable)"),
         "no": {
             "q": "agriculture_2020",
             "yes": _timber_leaf("low", "low: agriculture 2020"),
@@ -861,7 +854,6 @@ DECISION_TREES = {
             "regen_planted_2020": "Naturally regenerating or planted forest in 2020?",
             "plantation_2020": "Plantation forest in 2020?",
             "other_land_2020": "Other land in 2020?",
-            "other_land_still_2025": "Still other land?",
             "agriculture_2020": "Agriculture in 2020?",
         },
         "columns": {
@@ -885,8 +877,6 @@ DECISION_TREES = {
             ],
             "plantation_2020": ["Ind_16_plantation_forest_2020"],
             "other_land_2020": ["Ind_12_other_land_2020"],
-            # nothing after 2020 matters on the non-forest side, so this asks other land 2020 again (always yes)
-            "other_land_still_2025": ["Ind_12_other_land_2020"],
             "agriculture_2020": ["Ind_02_commodities", "Ind_15_cropland_2020"],
         },
         "codes": {
@@ -899,12 +889,11 @@ DECISION_TREES = {
             "high: regenerating -> plantation forest (degradation)": 7,
             "low: other land 2020 (stable)": 11,
             "high: primary -> plantation forest (degradation)": 12,
-            "more-info: other land 2020 changed": 13,
             "low: primary 2020 -> other land": 16,
             "more-info: forest 2020, unclassified": 19,
             "more-info: primary 2020, disturbed after 2020": 21,
         },
-        "retired_codes": [8, 9, 10, 14, 15, 17, 18, 20, 22],
+        "retired_codes": [8, 9, 10, 13, 14, 15, 17, 18, 20, 22],
     },
 }
 
@@ -947,8 +936,8 @@ def add_risk_timber_col(
     The questions, in order:
     - Forest in 2020? Ind_01_treecover, Ind_05_primary_2020, Ind_06_nat_reg_forest_2020,
       Ind_14_planted_forest_2020 or Ind_16_plantation_forest_2020, each an indicator read as it is.
-    - Not forest in 2020: other land 2020 (Ind_12_other_land_2020) gives low (still other land is worked
-      out, as nothing after 2020 matters for land that was not forest in 2020); otherwise agriculture
+    - Not forest in 2020: other land 2020 (Ind_12_other_land_2020) gives low (nothing after 2020 matters
+      for land that was not forest in 2020); otherwise agriculture
       2020 (Ind_02_commodities or Ind_15_cropland_2020) gives low, else more info.
     - Forest in 2020: agriculture after 2020 (Ind_10_agri_after_2020) gives high (deforestation). Then by
       2020 class, primary first, then regenerating or planted, then plantation forest, so a plot mapped as two
@@ -998,8 +987,6 @@ def add_risk_timber_col(
             "other_land_2020": row[ind_12_name] == high_name,
             # became other land after 2020 (Ind_13, a gain), asked on the forest side
             "other_land_gain_after_2020": row[ind_13_name] == high_name,
-            # still other land on the non-forest side: worked out from other land 2020 (see the decision tree)
-            "other_land_still_2025": row[ind_12_name] == high_name,
             "agriculture_2020": (row[ind_2_name] == high_name)
             or (row[ind_15_name] == high_name),
             "agri_after_2020": row[ind_10_name] == high_name,
@@ -1455,9 +1442,7 @@ def decision_tree_recipe(lookup_df=None) -> dict:
     For each decision tree: its output columns, then the questions from the first one down. Each question
     lists the indicator columns it reads (it is "yes" when any of them is "yes", the "combine" rule) and what
     its yes and no lead to: the next question or an end point. An end point gives the risk value, the pathway
-    label and a code that is never reused (retired codes are listed). In the
-    timber decision tree, "Still other land?" asks Ind_12_other_land_2020 again, so it is always yes and
-    its no end point (code 13) is not reached for now.
+    label and a code that is never reused (retired codes are listed).
 
     For each indicator: its default threshold (percent of the plot) and the datasets that feed it, with the
     ISO2 code of national datasets (these count only when their country is in national_codes).
