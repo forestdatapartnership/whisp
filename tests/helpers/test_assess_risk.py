@@ -227,6 +227,35 @@ def test_timber_decision_tree_terminals() -> None:
             "low: plantation forest 2020",
             **{_IND_1: "yes", _IND_16: "yes", _IND_13: "yes"},
         ),
+        # harvest is not farming: on planted or plantation forest in 2020, agriculture after 2020 is more info
+        # (a harvested stand can look like pasture or cropland on the maps); elsewhere it is high
+        _timber_row(
+            "planted_agriculture_after_2020",
+            "more_info_needed",
+            "more-info: planted or plantation forest 2020, agriculture after 2020",
+            **{_IND_1: "yes", _IND_14: "yes", _IND_10: "yes"},
+        ),
+        _timber_row(
+            "plantation_agriculture_after_2020",
+            "more_info_needed",
+            "more-info: planted or plantation forest 2020, agriculture after 2020",
+            **{_IND_1: "yes", _IND_16: "yes", _IND_10: "yes"},
+        ),
+        _timber_row(
+            # the question looks at planted or plantation forest wherever it is mapped, so a plot also mapped as
+            # primary is more info too (not high, and never low)
+            "primary_and_planted_agriculture_after_2020",
+            "more_info_needed",
+            "more-info: planted or plantation forest 2020, agriculture after 2020",
+            **{_IND_1: "yes", _IND_5: "yes", _IND_14: "yes", _IND_10: "yes"},
+        ),
+        _timber_row(
+            # no planted or plantation forest mapped: high, as before
+            "regen_agriculture_after_2020",
+            "high",
+            "high: deforestation",
+            **{_IND_1: "yes", _IND_6: "yes", _IND_10: "yes"},
+        ),
         # primary-2020 branch (checked BEFORE regen; plantation-2025 GAIN checked FIRST)
         _timber_row(
             "primary_to_plantation",
@@ -438,6 +467,10 @@ _EUDR_CHANGE = {
 }
 # cells where the timber decision tree gives another outcome, on purpose or until the data exist
 _EUDR_DIFFERENCES = {
+    # a harvested stand can look like farmland on the maps, so agriculture after 2020 on planted or plantation
+    # forest asks for a closer look
+    ("planted", "agriculture"): "more_info_needed",
+    ("plantation", "agriculture"): "more_info_needed",
     # disturbed primary forest asks for a closer look
     ("primary", "naturally regenerating"): "more_info_needed",
     ("primary", "other land"): "more_info_needed",
