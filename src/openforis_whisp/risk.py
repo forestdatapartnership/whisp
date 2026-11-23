@@ -684,7 +684,7 @@ TIMBER_ROOT_TREE = {
         },
     },
     "yes": {  # forest half: was forest in 2020
-        "q": "agriculture_2025",
+        "q": "agri_after_2020",
         "yes": _timber_leaf("high", "high: deforestation"),
         "no": {
             # forest types in order: primary, then naturally regenerating or planted, then plantation
@@ -692,7 +692,7 @@ TIMBER_ROOT_TREE = {
             # covers primary or naturally regenerating forest cannot hide its conversion
             "q": "primary_2020",
             "yes": {
-                "q": "plantation_2025",  # Ind_17 gain = degradation, checked FIRST
+                "q": "plantation_forest_gain_after_2020",  # Ind_17 gain = degradation, checked FIRST
                 "yes": _timber_leaf(
                     "high", "high: primary -> plantation forest (degradation)"
                 ),
@@ -701,7 +701,7 @@ TIMBER_ROOT_TREE = {
                 # example. Regrowth is NOT asked: it cannot be told from planted forest, and primary -> planted
                 # forest is degradation.
                 "no": {
-                    "q": "other_land_2025",
+                    "q": "other_land_gain_after_2020",
                     "yes": _timber_leaf("low", "low: primary 2020 -> other land"),
                     # Then disturbance after 2020 (Ind_04) -> more info. Disturbance alone is not an end
                     # state (in the EUDR transition table, as one example, primary forest that is logged or
@@ -724,7 +724,7 @@ TIMBER_ROOT_TREE = {
             "no": {
                 "q": "regen_planted_2020",  # before plantation forest, for the same reason
                 "yes": {
-                    "q": "plantation_2025",  # Ind_17 gain = degradation, checked FIRST
+                    "q": "plantation_forest_gain_after_2020",  # Ind_17 gain = degradation, checked FIRST
                     "yes": _timber_leaf(
                         "high", "high: regenerating -> plantation forest (degradation)"
                     ),
@@ -853,10 +853,10 @@ DECISION_TREES = {
         "tree": TIMBER_ROOT_TREE,
         "labels": {
             "forest_2020": "Forest in 2020?",
-            "agriculture_2025": "Agriculture after 2020?",
+            "agri_after_2020": "Agriculture after 2020?",
             "primary_2020": "Primary forest in 2020?",
-            "plantation_2025": "Converted into plantation forest after 2020?",
-            "other_land_2025": "Became other land after 2020?",
+            "plantation_forest_gain_after_2020": "Converted into plantation forest after 2020?",
+            "other_land_gain_after_2020": "Became other land after 2020?",
             "disturbed_after_2020": "Disturbed after 2020?",
             "regen_planted_2020": "Naturally regenerating or planted forest in 2020?",
             "plantation_2020": "Plantation forest in 2020?",
@@ -872,10 +872,12 @@ DECISION_TREES = {
                 "Ind_14_planted_forest_2020",
                 "Ind_16_plantation_forest_2020",
             ],
-            "agriculture_2025": ["Ind_10_agri_after_2020"],
+            "agri_after_2020": ["Ind_10_agri_after_2020"],
             "primary_2020": ["Ind_05_primary_2020"],
-            "plantation_2025": ["Ind_17_plantation_forest_gain_after_2020"],
-            "other_land_2025": ["Ind_13_other_land_gain_after_2020"],
+            "plantation_forest_gain_after_2020": [
+                "Ind_17_plantation_forest_gain_after_2020"
+            ],
+            "other_land_gain_after_2020": ["Ind_13_other_land_gain_after_2020"],
             "disturbed_after_2020": ["Ind_04_disturbance_after_2020"],
             "regen_planted_2020": [
                 "Ind_06_nat_reg_forest_2020",
@@ -995,12 +997,12 @@ def add_risk_timber_col(
             "forest_2020": forest_2020,
             "other_land_2020": row[ind_12_name] == high_name,
             # became other land after 2020 (Ind_13, a gain), asked on the forest side
-            "other_land_2025": row[ind_13_name] == high_name,
+            "other_land_gain_after_2020": row[ind_13_name] == high_name,
             # still other land on the non-forest side: worked out from other land 2020 (see the decision tree)
             "other_land_still_2025": row[ind_12_name] == high_name,
             "agriculture_2020": (row[ind_2_name] == high_name)
             or (row[ind_15_name] == high_name),
-            "agriculture_2025": row[ind_10_name] == high_name,
+            "agri_after_2020": row[ind_10_name] == high_name,
             "plantation_2020": plantation_2020,
             "primary_2020": primary_2020,
             # Ind_04 asked directly on the primary leg: disturbed primary -> more-info.
@@ -1012,7 +1014,7 @@ def add_risk_timber_col(
             "regen_planted_2020": regen_planted_2020,
             # Ind_17 gain (new plantation forest) = degradation -> high, asked first on the primary and
             # regen legs
-            "plantation_2025": row[ind_17_name] == high_name,
+            "plantation_forest_gain_after_2020": row[ind_17_name] == high_name,
         }
         risk_timber, pathway = _eval_timber_tree(yes_locals)
         risks.append(risk_timber)
