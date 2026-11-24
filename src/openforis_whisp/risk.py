@@ -678,15 +678,17 @@ TIMBER_ROOT_TREE = {
     },
     "yes": {  # forest half: was forest in 2020
         "q": "agri_after_2020",
-        # Harvest is not farming. On the maps a harvested stand of planted or plantation forest can read as
-        # pasture or cropland, as the ground is bare or grassy until the replanted trees close canopy. So
-        # agriculture after 2020 gives high, except on planted or plantation forest in 2020: there it is more
-        # info, not high (it may be a harvest) and not low (it may be a real conversion).
+        # Harvest is not farming. On the maps a harvested stand of plantation forest can read as pasture or
+        # cropland, as the ground is bare or grassy until the replanted trees close canopy. So agriculture
+        # after 2020 gives high, except on plantation forest in 2020: there it is more info, not high (it may
+        # be a harvest) and not low (it may be a real conversion). Planted forest is not asked here: the maps
+        # do not tell it from naturally regenerating forest reliably, so the two stay together, as on the
+        # forest type questions below.
         "yes": {
-            "q": "planted_plantation_2020",
+            "q": "plantation_2020",
             "yes": _timber_leaf(
                 "more_info_needed",
-                "more-info: planted or plantation forest 2020, agriculture after 2020",
+                "more-info: plantation forest 2020, agriculture after 2020",
             ),
             "no": _timber_leaf("high", "high: deforestation"),
         },
@@ -858,7 +860,6 @@ DECISION_TREES = {
         "labels": {
             "forest_2020": "Forest in 2020?",
             "agri_after_2020": "Agriculture after 2020?",
-            "planted_plantation_2020": "Planted or plantation forest in 2020?",
             "primary_2020": "Primary forest in 2020?",
             "plantation_forest_gain_after_2020": "Converted into plantation forest after 2020?",
             "other_land_gain_after_2020": "Became other land after 2020?",
@@ -882,10 +883,6 @@ DECISION_TREES = {
                 "Ind_14_planted_forest_2020",
             ],
             "plantation_2020": ["Ind_16_plantation_forest_2020"],
-            "planted_plantation_2020": [
-                "Ind_14_planted_forest_2020",
-                "Ind_16_plantation_forest_2020",
-            ],
             "other_land_2020": ["Ind_12_other_land_2020"],
             "agriculture_2020": ["Ind_02_commodities", "Ind_15_cropland_2020"],
         },
@@ -902,7 +899,7 @@ DECISION_TREES = {
             "low: primary 2020 -> other land": 16,
             "more-info: forest 2020, unclassified": 19,
             "more-info: primary 2020, disturbed after 2020": 21,
-            "more-info: planted or plantation forest 2020, agriculture after 2020": 23,
+            "more-info: plantation forest 2020, agriculture after 2020": 23,
         },
         "retired_codes": [8, 9, 10, 13, 14, 15, 17, 18, 20, 22],
     },
@@ -951,8 +948,8 @@ def add_risk_timber_col(
       for land that was not forest in 2020); otherwise agriculture
       2020 (Ind_02_commodities or Ind_15_cropland_2020) gives low, else more info.
     - Forest in 2020: agriculture after 2020 (Ind_10_agri_after_2020) gives high (deforestation), except on
-      planted or plantation forest in 2020 (Ind_14_planted_forest_2020 or Ind_16_plantation_forest_2020), where
-      it gives more info: a harvested stand can look like farmland on the maps. Then by
+      plantation forest in 2020 (Ind_16_plantation_forest_2020), where it gives more info: a harvested stand
+      can look like farmland on the maps. Then by
       2020 class, primary first, then regenerating or planted, then plantation forest, so a plot mapped as two
       classes takes the first:
       - primary: plantation forest gain (Ind_17_plantation_forest_gain_after_2020) high; became other land
@@ -1008,9 +1005,6 @@ def add_risk_timber_col(
             # still primary and the regen and plantation forest lows are what is left when no gain
             # (and, on the primary leg, no disturbance) was found.
             "regen_planted_2020": regen_planted_2020,
-            # asked after agriculture after 2020: on planted or plantation forest a yes there may be a harvest
-            "planted_plantation_2020": (row[ind_14_name] == high_name)
-            or plantation_2020,
             # Ind_17 gain (new plantation forest) = degradation -> high, asked first on the primary and
             # regen legs
             "plantation_forest_gain_after_2020": row[ind_17_name] == high_name,

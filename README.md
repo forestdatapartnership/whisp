@@ -148,7 +148,7 @@ Each risk column holds one of the values `low`, `high` or `more_info_needed` (sh
   For timber, Whisp also assesses **degradation risk**: primary or naturally regenerating forest converted into plantation forest (tree crops such as oil palm and rubber count as agriculture, not plantation forest). "Forest in 2020" is the same question as for crops (`Ind_01_treecover`); the forest type questions follow on plots it calls forest. Each change after 2020 is measured within one dataset.
 
   - Not forest in 2020: other land or agriculture in 2020 gives **low**; otherwise **more info needed**.
-  - Forest in 2020 and agriculture after 2020: **high** (deforestation), except on planted or plantation forest in 2020, where it gives **more info needed**: a harvested stand can look like farmland on the maps until the new trees grow.
+  - Forest in 2020 and agriculture after 2020: **high** (deforestation), except on plantation forest in 2020, where it gives **more info needed**: a harvested stand can look like farmland on the maps until the new trees grow.
   - Primary forest: converted into plantation forest gives **high** (degradation); became other land gives **low**; disturbance after 2020 gives **more info needed**; otherwise **low**.
   - Naturally regenerating or planted forest: converted into plantation forest gives **high**; otherwise **low**.
   - Plantation forest: **low**.
