@@ -68,6 +68,10 @@ from openforis_whisp.parameters.config_runtime import (
     plot_id_column,
     geometry_column,
     geometry_area_column,
+    iso3_country_column,
+    iso2_country_column,
+    admin_1_column,
+    water_flag,
 )
 from openforis_whisp.logger import get_whisp_logger
 import sys
@@ -662,35 +666,51 @@ def download_geotiffs_for_feature_collection(
     Returns:
         List of paths to successfully downloaded GeoTIFF files
     """
-    # Set default output directory
-    if output_dir is None:
-        output_dir = Path.home() / "Downloads" / "whisp_features"
-
-    # Create directory if it doesn't exist
-    output_dir = Path(output_dir)
-    output_dir.mkdir(exist_ok=True, parents=True)
-
-    # Get collection size and limit if needed
-    collection_size = feature_collection.size().getInfo()
-    _whisp_logger.debug(
-        f"Processing Earth Engine FeatureCollection with {collection_size} features"
+    paths, failed = _download_geotiffs_for_feature_collection(
+        feature_collection,
+        image,
+        output_dir,
+        scale,
+        max_features,
+        max_workers,
+        max_retries,
+        retry_delay,
+        num_bands,
     )
+    if failed:
+        raise RuntimeError(
+            f"Download incomplete. Failed feature IDs: {', '.join(failed)}."
+        )
+    return paths
 
-    if max_features and max_features < collection_size:
+
+def _download_geotiffs_for_feature_collection(
+    feature_collection,
+    image,
+    output_dir=None,
+    scale=10,
+    max_features=None,
+    max_workers=None,
+    max_retries=3,
+    retry_delay=2,
+    num_bands=None,
+):
+    """Collect complete original-plot downloads and failed IDs; decoys supply no data."""
+    output_dir = Path(output_dir or Path.home() / "Downloads" / "whisp_features")
+    output_dir.mkdir(exist_ok=True, parents=True)
+    if max_features:
         feature_collection = feature_collection.limit(max_features)
-        collection_size = max_features
-        _whisp_logger.debug(f"Limited to processing first {max_features} features")
-
-    # Get features as a list
+    collection_size = feature_collection.size().getInfo()
     features = feature_collection.toList(collection_size)
+    ids = feature_collection.aggregate_array(plot_id_column).getInfo()
+    if len(ids) != collection_size:
+        raise ValueError(f"Every download feature must have a {plot_id_column}")
+    ids = [str(value) for value in ids]
 
-    # Create a function to download a single feature given its index
-    # num_bands is passed through if available, otherwise download_geotiff_for_feature uses default
     def download_feature(index):
         try:
-            ee_feature = ee.Feature(features.get(index))
             return download_geotiff_for_feature(
-                ee_feature=ee_feature,
+                ee_feature=ee.Feature(features.get(index)),
                 image=image,
                 output_dir=output_dir,
                 scale=scale,
@@ -700,120 +720,44 @@ def download_geotiffs_for_feature_collection(
             )
         except control_flow.PROPAGATE:
             raise
-        except Exception as e:
-            _whisp_logger.error(
-                f"Error processing feature at index {index}: {str(e)}", exc_info=True
-            )
+        except Exception as exc:
+            _whisp_logger.error(f"Error downloading feature {ids[index]}: {exc}")
             return None
 
-    results = []
-    start_time = time.time()
+    paths, failed = [], []
     completed = 0
-    successful_features = 0
-    failed_indexes = []  # Track which feature indexes failed
+    start_time = time.time()
 
-    # Progress milestones (log at 10%, 20%, ..., 100%)
-    milestones = set(range(10, 101, 10))
-    shown_milestones = set()
+    def collect(index, result):
+        nonlocal completed
+        previous_milestone = completed * 10 // collection_size
+        completed += 1
+        if completed * 10 // collection_size > previous_milestone:
+            _log_progress(completed, collection_size, start_time, "downloads")
+        if ids[index].startswith("random_"):
+            return
+        if result:
+            paths.extend(result if isinstance(result, list) else [result])
+        else:
+            failed.append(ids[index])
 
-    # Parallel processing if max_workers is specified and > 1
-    # Uses ThreadPoolExecutor - threads share EE session, no re-init needed
     if max_workers and max_workers > 1:
-        _whisp_logger.debug(
-            f"Downloading {collection_size} features using {max_workers} parallel workers..."
-        )
-
         with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as executor:
-            future_to_index = {
+            futures = {
                 executor.submit(download_feature, i): i for i in range(collection_size)
             }
-
-            for future in concurrent.futures.as_completed(future_to_index):
-                index = future_to_index[future]
-                try:
-                    path = future.result()
-                    if path:
-                        # Handle both single path and list of paths (for tiled downloads)
-                        if isinstance(path, list):
-                            results.extend(path)
-                        else:
-                            results.append(path)
-                        successful_features += 1
-                    else:
-                        failed_indexes.append(index + 1)  # 1-based for user display
-                    completed += 1
-
-                    # Log progress at milestones
-                    percent = int((completed / collection_size) * 100)
-                    for milestone in sorted(milestones):
-                        if percent >= milestone and milestone not in shown_milestones:
-                            shown_milestones.add(milestone)
-                            if percent >= 100:
-                                shown_milestones.add(100)  # Prevent final duplicate
-                            _log_progress(
-                                completed, collection_size, start_time, "downloads"
-                            )
-                            break
-
-                except control_flow.PROPAGATE:
-                    raise
-                except Exception as e:
-                    completed += 1
-                    failed_indexes.append(index + 1)  # 1-based for user display
-                    _whisp_logger.error(
-                        f"Exception occurred while processing feature {index+1}: {str(e)}"
-                    )
-                if failed_indexes:
-                    # The run fails anyway: drop the queued downloads instead of finishing them
-                    executor.shutdown(wait=False, cancel_futures=True)
-                    break
+            # Collect every result: a failure must not discard a successful download in flight.
+            for future in concurrent.futures.as_completed(futures):
+                collect(futures[future], future.result())
     else:
-        # Sequential processing
-        _whisp_logger.debug(f"Downloading {collection_size} features sequentially...")
-        for i in range(collection_size):
-            path = download_feature(i)
-            if path:
-                # Handle both single path and list of paths (for tiled downloads)
-                if isinstance(path, list):
-                    results.extend(path)
-                else:
-                    results.append(path)
-                successful_features += 1
-            else:
-                failed_indexes.append(i + 1)  # 1-based for user display
-                break
-            completed += 1
+        for index in range(collection_size):
+            collect(index, download_feature(index))
 
-            # Log progress at milestones
-            percent = int((completed / collection_size) * 100)
-            for milestone in sorted(milestones):
-                if percent >= milestone and milestone not in shown_milestones:
-                    shown_milestones.add(milestone)
-                    if percent >= 100:
-                        shown_milestones.add(100)  # Prevent final duplicate
-                    _log_progress(completed, collection_size, start_time, "downloads")
-                    break
-
-    # Final progress report - use completed count (features) not results length (may include tiles)
-    if 100 not in shown_milestones:
-        _log_progress(completed, collection_size, start_time, "downloads")
-
-    # Report failures - important so users don't mistake missing data for "no risk"
-    if failed_indexes:
-        failed_indexes.sort()
-        if len(failed_indexes) <= 10:
-            failed_list = ", ".join(str(idx) for idx in failed_indexes)
-        else:
-            failed_list = (
-                ", ".join(str(idx) for idx in failed_indexes[:10])
-                + f", ... (+{len(failed_indexes) - 10} more)"
-            )
-        raise RuntimeError(
-            f"Download incomplete: {len(failed_indexes)}/{collection_size} features failed to download. "
-            f"Failed feature numbers: {failed_list}."
+    if failed:
+        _whisp_logger.warning(
+            f"Download incomplete. Failed plot IDs: {', '.join(failed)}"
         )
-
-    return results
+    return paths, failed
 
 
 # ============================================================================
@@ -1186,21 +1130,14 @@ def create_vrt_from_folder(folder_path, exclude_pattern="random", verbose=True):
     if verbose:
         _whisp_logger.debug(f"Found {len(tif_files)} TIF files to include in the VRT")
 
-    # Output VRT path
-    output_vrt = str(folder / "combined_rasters.vrt")
+    return _create_vrt(tif_files, str(folder / "combined_rasters.vrt"))
 
-    # Handle single file case - rio_vrt.build_vrt has issues with single file
+
+def _create_vrt(tif_files, output_vrt):
+    """Mosaic only the files accepted by the caller."""
     if len(tif_files) == 1:
-        # For single file, just return the path directly (no VRT needed)
-        if verbose:
-            _whisp_logger.debug(f"Single TIF file, skipping VRT creation")
-        return tif_files[0]
-
-    # Create the VRT file for multiple files
-    build_vrt(output_vrt, tif_files)
-
-    if verbose:
-        _whisp_logger.debug(f"VRT file created at: {output_vrt}")
+        return str(tif_files[0])
+    build_vrt(output_vrt, [str(path) for path in tif_files])
     return output_vrt
 
 
@@ -1615,7 +1552,10 @@ def whisp_stats_local(
         verbose: If True, print progress messages (default: True). Set to False for quiet mode.
 
     Returns:
-        pandas.DataFrame: Formatted zonal statistics matching concurrent mode output
+        pandas.DataFrame: Formatted zonal statistics matching concurrent mode output.
+            Plots whose downloads failed retain their input metadata, with raster-derived
+            values missing and local_download_failed=True in whisp_processing_metadata.
+            No successful original-plot downloads raises RuntimeError.
     """
     from openforis_whisp.datasets import (
         combine_datasets,
@@ -1719,7 +1659,7 @@ def whisp_stats_local(
         run_dir = tempfile.mkdtemp(prefix="whisp_run_", dir=output_path)
 
         try:
-            geotiff_paths = download_geotiffs_for_feature_collection(
+            geotiff_paths, failed_downloads = _download_geotiffs_for_feature_collection(
                 feature_collection=obscured_collection,
                 output_dir=run_dir,
                 image=image,
@@ -1735,7 +1675,11 @@ def whisp_stats_local(
 
             # Step 3: Create VRT mosaic
             _whisp_logger.debug("Creating VRT mosaic...")
-            vrt_path = create_vrt_from_folder(run_dir, verbose=verbose)
+            # Only complete original downloads belong in the mosaic. Failed tiled
+            # downloads can leave TIFFs in run_dir, and decoys are never evidence.
+            vrt_path = _create_vrt(
+                geotiff_paths, str(Path(run_dir) / "combined_rasters.vrt")
+            )
             _whisp_logger.debug(f"VRT created: {vrt_path}")
 
             # Step 4: Run parallel local zonal statistics
@@ -1869,6 +1813,20 @@ def whisp_stats_local(
             stats_df = pd.concat([stats_df, geo_original_series], axis=1)
             logger.info("Audit trail added: geo_original column")
 
+        failed_rows = stats_df[plot_id_column].astype(str).isin(failed_downloads)
+        if failed_rows.any():
+            raster_columns = set(band_names) | {
+                geometry_area_column,
+                iso3_country_column,
+                iso2_country_column,
+                admin_1_column,
+                water_flag,
+            }
+            for column in raster_columns.intersection(stats_df.columns):
+                if pd.api.types.is_bool_dtype(stats_df[column]):
+                    stats_df[column] = stats_df[column].astype("boolean")
+                stats_df.loc[failed_rows, column] = None
+
         # Step 5h: Add processing metadata column (same format as concurrent mode)
         metadata_dict = {
             "whisp_version": get_version("openforis-whisp"),
@@ -1884,7 +1842,12 @@ def whisp_stats_local(
         if split_info:
             metadata_dict["multipart_split"] = split_info
         metadata_series = pd.Series(
-            [metadata_dict] * len(stats_df), name="whisp_processing_metadata"
+            [
+                {**metadata_dict, **({"local_download_failed": True} if failed else {})}
+                for failed in failed_rows
+            ],
+            name="whisp_processing_metadata",
+            index=stats_df.index,
         )
         stats_df = pd.concat([stats_df, metadata_series], axis=1)
 
