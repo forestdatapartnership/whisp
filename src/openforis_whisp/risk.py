@@ -561,6 +561,15 @@ def whisp_risk(
     # the end point label stays out of the output (decision_tree_recipe() names the end points, see #343)
     df_w_indicators = df_w_indicators.drop(columns=["risk_timber_pathway"])
 
+    if _METADATA_COLUMN in df_w_indicators:
+        failed = df_w_indicators[_METADATA_COLUMN].map(
+            lambda value: _as_metadata(value).get("local_download_failed") is True
+        )
+        df_w_indicators.loc[failed, names] = None
+        df_w_indicators.loc[
+            failed, ["risk_pcrop", "risk_acrop", "risk_timber"]
+        ] = "more_info_needed"
+
     # Filter to risk-relevant columns if requested (after all columns added)
     if drop_unused_columns:
         df_w_indicators = filter_to_risk_columns(df_w_indicators, input_cols, names)
