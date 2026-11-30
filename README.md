@@ -51,7 +51,7 @@
 
   For all commodities:
 
-  1) Was there tree cover in 2020? (`Ind_01_treecover`)
+  1) Was there forest in 2020? (`Ind_01_treecover`; the name dates from when it read tree cover maps, it now reads forest maps)
   2) Were there commodities or other agricultural uses in 2020? (`Ind_02_commodities`)
   3) Were there disturbances (degradation or deforestation) until 2020-12-31? (`Ind_03_disturbance_before_2020`)
   4) Were there disturbances from 2021-01-01 onward? (`Ind_04_disturbance_after_2020`)
@@ -145,18 +145,19 @@ Each risk column holds one of the values `low`, `high` or `more_info_needed` (sh
   *The Whisp algorithm for **Timber** visualized:*
   ![timber_graphic](https://github.com/user-attachments/assets/497d4137-d4c3-4e35-a87b-3abc2977f1ce)
 
-  For timber, Whisp also assesses **degradation risk**: primary or naturally regenerating forest converted into plantation forest (tree crops such as oil palm and rubber count as agriculture, not plantation forest). "Forest in 2020" is wider than tree cover for crops (tree cover or any forest type), because much timber comes from planted and plantation forests that some forest maps leave out. Each change after 2020 is measured within one dataset.
+  For timber, Whisp also assesses **degradation risk**: primary or naturally regenerating forest converted into plantation forest (tree crops such as oil palm and rubber count as agriculture, not plantation forest). "Forest in 2020" is the same question as for crops (`Ind_01_treecover`); the forest type questions follow on plots it calls forest. Each change after 2020 is measured within one dataset.
 
   - Not forest in 2020: other land or agriculture in 2020 gives **low**; otherwise **more info needed**.
-  - Forest in 2020 and agriculture after 2020: **high** (deforestation).
-  - Primary forest: converted into plantation forest gives **high** (degradation); became other land gives **low**; disturbance after 2020 gives **more info needed**; otherwise **low**.
-  - Naturally regenerating or planted forest: converted into plantation forest gives **high**; otherwise **low**.
-  - Plantation forest: **low**.
-  - Forest with no forest type mapped: **more info needed**.
+  - Forest in 2020 and agriculture after 2020: **high** (deforestation). The exception is a plot with plantation forest in 2020, which gives **more info needed**: plantation forest is cut and replanted as normal practice (a timber harvest), and the maps can read the bare ground as cropland or pasture until the new trees grow. This applies wherever plantation forest covers more than 10% of the plot, also next to another forest type.
+  - Forest in 2020 and no agriculture after 2020: the forest type in 2020 decides. A plot mapped as two types takes the first in this order:
+    - Primary forest: converted into plantation forest gives **high** (degradation); became other land gives **low**; disturbance after 2020 gives **more info needed**; otherwise **low**.
+    - Naturally regenerating or planted forest: converted into plantation forest gives **high**; otherwise **low**.
+    - Plantation forest: **low**.
+    - No forest type mapped: **more info needed**.
 
   The decision trees are defined in [risk.py](https://github.com/forestdatapartnership/whisp/blob/main/src/openforis_whisp/risk.py) (`DECISION_TREES`; the timber one is `TIMBER_ROOT_TREE`). `openforis_whisp.decision_tree_recipe()` returns each one as data (the questions, the columns each reads, the end points, and each indicator's default threshold and datasets), for anyone rebuilding or displaying a decision tree.
 
-  The decision trees will change over time as data and methods improve (as the timber one has in 3.0.0a24). Indicator and risk columns may change too: new columns are added alongside the old ones, which are kept for a while and flagged as deprecated in the release notes before they are removed.
+  The decision trees will change over time as data and methods improve (as the timber one has since 3.0.0a24). Indicator and risk columns may change too: new columns are added alongside the old ones, which are kept for a while and flagged as deprecated in the release notes before they are removed.
 
 
 
