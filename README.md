@@ -148,15 +148,16 @@ Each risk column holds one of the values `low`, `high` or `more_info_needed` (sh
   For timber, Whisp also assesses **degradation risk**: primary or naturally regenerating forest converted into plantation forest (tree crops such as oil palm and rubber count as agriculture, not plantation forest). "Forest in 2020" is the same question as for crops (`Ind_01_treecover`); the forest type questions follow on plots it calls forest. Each change after 2020 is measured within one dataset.
 
   - Not forest in 2020: other land or agriculture in 2020 gives **low**; otherwise **more info needed**.
-  - Forest in 2020 and agriculture after 2020: **high** (deforestation), except on plantation forest in 2020, where it gives **more info needed**: a harvested stand can look like farmland on the maps until the new trees grow.
-  - Primary forest: converted into plantation forest gives **high** (degradation); became other land gives **low**; disturbance after 2020 gives **more info needed**; otherwise **low**.
-  - Naturally regenerating or planted forest: converted into plantation forest gives **high**; otherwise **low**.
-  - Plantation forest: **low**.
-  - Forest with no forest type mapped: **more info needed**.
+  - Forest in 2020 and agriculture after 2020: **high** (deforestation). The exception is a plot with plantation forest in 2020, which gives **more info needed**: plantation forest is clear-cut and replanted as normal practice, and the maps can read the bare ground as cropland or pasture until the new trees grow. This applies wherever plantation forest covers more than 10% of the plot, also next to another forest type.
+  - Forest in 2020 and no agriculture after 2020: the forest type in 2020 decides. A plot mapped as two types takes the first in this order:
+    - Primary forest: converted into plantation forest gives **high** (degradation); became other land gives **low**; disturbance after 2020 gives **more info needed**; otherwise **low**.
+    - Naturally regenerating or planted forest: converted into plantation forest gives **high**; otherwise **low**.
+    - Plantation forest: **low**.
+    - No forest type mapped: **more info needed**.
 
   The decision trees are defined in [risk.py](https://github.com/forestdatapartnership/whisp/blob/main/src/openforis_whisp/risk.py) (`DECISION_TREES`; the timber one is `TIMBER_ROOT_TREE`). `openforis_whisp.decision_tree_recipe()` returns each one as data (the questions, the columns each reads, the end points, and each indicator's default threshold and datasets), for anyone rebuilding or displaying a decision tree.
 
-  The decision trees will change over time as data and methods improve (as the timber one has in 3.0.0a24). Indicator and risk columns may change too: new columns are added alongside the old ones, which are kept for a while and flagged as deprecated in the release notes before they are removed.
+  The decision trees will change over time as data and methods improve (as the timber one has since 3.0.0a24). Indicator and risk columns may change too: new columns are added alongside the old ones, which are kept for a while and flagged as deprecated in the release notes before they are removed.
 
 
 

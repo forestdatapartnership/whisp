@@ -232,7 +232,7 @@ def test_timber_decision_tree_terminals() -> None:
         _timber_row(
             "plantation_agriculture_after_2020",
             "more_info_needed",
-            "more-info: plantation forest 2020, agriculture after 2020",
+            "more-info: plantation forest 2020, agriculture after 2020 (possible harvest)",
             **{_IND_1: "yes", _IND_16: "yes", _IND_10: "yes"},
         ),
         _timber_row(
@@ -240,8 +240,29 @@ def test_timber_decision_tree_terminals() -> None:
             # is more info too (not high, and never low)
             "primary_and_plantation_agriculture_after_2020",
             "more_info_needed",
-            "more-info: plantation forest 2020, agriculture after 2020",
+            "more-info: plantation forest 2020, agriculture after 2020 (possible harvest)",
             **{_IND_1: "yes", _IND_5: "yes", _IND_16: "yes", _IND_10: "yes"},
+        ),
+        _timber_row(
+            # the common overlap: a planted forest map and a plantation forest map on the same plot
+            "planted_and_plantation_agriculture_after_2020",
+            "more_info_needed",
+            "more-info: plantation forest 2020, agriculture after 2020 (possible harvest)",
+            **{_IND_1: "yes", _IND_14: "yes", _IND_16: "yes", _IND_10: "yes"},
+        ),
+        _timber_row(
+            # known gap: without the agriculture signal this plot is high (regenerating -> plantation
+            # forest); pinned so that closing the gap shows up here
+            "plantation_gain_and_agriculture_after_2020",
+            "more_info_needed",
+            "more-info: plantation forest 2020, agriculture after 2020 (possible harvest)",
+            **{
+                _IND_1: "yes",
+                _IND_6: "yes",
+                _IND_16: "yes",
+                _IND_17: "yes",
+                _IND_10: "yes",
+            },
         ),
         _timber_row(
             # planted forest is not plantation forest: high, like naturally regenerating forest
@@ -257,7 +278,7 @@ def test_timber_decision_tree_terminals() -> None:
             "high: deforestation",
             **{_IND_1: "yes", _IND_6: "yes", _IND_10: "yes"},
         ),
-        # primary-2020 branch (checked BEFORE regen; plantation-2025 GAIN checked FIRST)
+        # primary-2020 branch (checked BEFORE regen; plantation forest gain checked FIRST)
         _timber_row(
             "primary_to_plantation",
             "high",
@@ -316,7 +337,7 @@ def test_timber_decision_tree_terminals() -> None:
             "low: still primary",
             **{_IND_1: "yes", _IND_5: "yes", _IND_9: "yes"},
         ),
-        # regen-2020 branch (plantation-2025 GAIN checked FIRST)
+        # regen-2020 branch (plantation forest gain checked FIRST)
         _timber_row(
             "regen_to_plantation",
             "high",
@@ -345,7 +366,7 @@ def test_timber_decision_tree_terminals() -> None:
             "low: regen or planted forest 2020",
             **{_IND_1: "yes", _IND_6: "yes", _IND_4: "yes"},
         ),
-        # forest-gate plot with no recognised class or change -> more info
+        # forest plot with no recognised class or change -> more info
         _timber_row(
             "forest_unclassified",  # treecover 2020 only, no class, no change
             "more_info_needed",
@@ -625,6 +646,67 @@ def test_recipe_ids_unique_and_columns_described():
         assert len(ids) == len(set(ids)), f"{name}: an id is used twice"
         for col in _recipe_columns(tree["tree"]):
             assert name in recipe["indicators"][col]["read_by"], (name, col)
+
+
+# Each timber question in decision_tree_recipe(): its id, the columns it reads, and where yes and no lead.
+# Apps may key on these ids, so a change here is a breaking change for them: say so in the release notes.
+_TIMBER_RECIPE_QUESTIONS = {
+    "forest_2020": (["Ind_01_treecover"], "agri_after_2020", "other_land_2020"),
+    "agri_after_2020": (
+        ["Ind_10_agri_after_2020"],
+        "plantation_2020_harvest",
+        "primary_2020",
+    ),
+    "plantation_2020_harvest": (["Ind_16_plantation_forest_2020"], "end_23", "end_6"),
+    "primary_2020": (
+        ["Ind_05_primary_2020"],
+        "plantation_forest_gain_after_2020",
+        "regen_planted_2020",
+    ),
+    "plantation_forest_gain_after_2020": (
+        ["Ind_17_plantation_forest_gain_after_2020"],
+        "end_12",
+        "other_land_gain_after_2020",
+    ),
+    "other_land_gain_after_2020": (
+        ["Ind_13_other_land_gain_after_2020"],
+        "end_16",
+        "disturbed_after_2020",
+    ),
+    "disturbed_after_2020": (["Ind_04_disturbance_after_2020"], "end_21", "end_2"),
+    "regen_planted_2020": (
+        ["Ind_06_nat_reg_forest_2020", "Ind_14_planted_forest_2020"],
+        "plantation_forest_gain_after_2020_2",
+        "plantation_2020",
+    ),
+    "plantation_forest_gain_after_2020_2": (
+        ["Ind_17_plantation_forest_gain_after_2020"],
+        "end_7",
+        "end_3",
+    ),
+    "plantation_2020": (["Ind_16_plantation_forest_2020"], "end_4", "end_19"),
+    "other_land_2020": (["Ind_12_other_land_2020"], "end_11", "agriculture_2020"),
+    "agriculture_2020": (
+        ["Ind_02_commodities", "Ind_15_cropland_2020"],
+        "end_1",
+        "end_5",
+    ),
+}
+
+
+def _recipe_questions(node):
+    if "question" not in node:
+        return {}
+    out = {node["id"]: (node["columns"], node["yes"]["id"], node["no"]["id"])}
+    out.update(_recipe_questions(node["yes"]))
+    out.update(_recipe_questions(node["no"]))
+    return out
+
+
+def test_timber_recipe_question_ids_are_pinned():
+    recipe = json.loads(json.dumps(decision_tree_recipe()))
+    tree = recipe["decision_trees"]["timber"]["tree"]
+    assert _recipe_questions(tree) == _TIMBER_RECIPE_QUESTIONS
 
 
 def test_recipe_rebuilds_every_outcome():
