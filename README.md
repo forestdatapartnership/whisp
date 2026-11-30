@@ -53,7 +53,7 @@
 
   1) Was there tree cover in 2020? (`Ind_01_treecover`)
   2) Were there commodities or other agricultural uses in 2020? (`Ind_02_commodities`)
-  3) Were there disturbances (degradation or deforestation) until 2020-12-31? (`Ind_03_disturbance_before_2020`)
+  3) Were there disturbances (degradation or deforestation) until 2020-12-31? (`Ind_03_disturbance_before_2020`, perennial crops only)
   4) Were there disturbances from 2021-01-01 onward? (`Ind_04_disturbance_after_2020`)
 
   And for timber (wood), comparing 2020 with each map's latest year (2024 or 2025 at present):
@@ -68,9 +68,13 @@
   12) Was primary or naturally regenerating forest converted into plantation forest after 2020? (`Ind_17_plantation_forest_gain_after_2020`)
   13) Did the plot become other land (e.g. built-up or water; in Brazil also mining) after 2020? (`Ind_13_other_land_gain_after_2020`)
 
-  The output also keeps four older columns, `Ind_07_planted_plantations_2020`, `Ind_08_planted_plantations_after_2020`, `Ind_09_treecover_after_2020` and `Ind_11_logging_concession_before_2020` for existing users; no decision tree reads them.
+  The output also keeps four older columns, `Ind_07_planted_plantations_2020`, `Ind_08_planted_plantations_after_2020`, `Ind_09_treecover_after_2020` and `Ind_11_logging_concession_before_2020` for existing users; these are not used by any decision tree.
 
-  Each question is answered "yes" for a plot when any one of the relevant datasets covers more than a set share of the plot area. By default this share is 10% for all indicators except commodities in 2020, disturbances before 2020-12-31 and, for timber, cropland in 2020, other land in 2020 and other land after 2020, where it is 50%: because a "yes" to any of these lowers the risk category (see the logic below), Whisp only counts them when they cover most of the plot rather than a small corner. For commodities this also guards against commodity maps over-predicting (commission errors), where a small patch of mapped commodity on a forested plot would otherwise be enough for a low risk outcome. For point locations any non-zero value counts. All thresholds can be changed via the `ind_N_pcent_threshold` arguments of `whisp_risk` in the python package.
+  A question is answered "yes" for a plot when any one of its datasets covers more than a set share of the plot area. The default is 10%.
+
+  Five indicators have a higher default of 50%, since a "yes" to these leads to a low risk outcome: `Ind_02_commodities`, `Ind_03_disturbance_before_2020`, `Ind_12_other_land_2020`, `Ind_13_other_land_gain_after_2020` and `Ind_15_cropland_2020`.
+
+  For point locations any non-zero value counts. To change a threshold in python, use the `ind_N_pcent_threshold` arguments of `whisp_risk` (N is the number in the indicator name, e.g. `ind_2_pcent_threshold`).
 
   The Whisp algorithm outputs multiple statistical columns with disaggregated data from the input datasets, followed by aggregated indicator columns, and the final risk assessment columns.
     All output columns from Whisp are described in the [result fields reference](https://whisp.openforis.org/docs/reference/result-fields).
@@ -123,7 +127,7 @@ Each risk column holds one of the values `low`, `high` or `more_info_needed` (sh
 
   If one or more treecover datasets indicate tree cover on a plot by the end of 2020, but a commodity dataset indicates agricultural use by the end of 2020, **Whisp will categorize the deforestation risk as low.**
 
-  If one or more treecover datasets indicate tree cover on a plot by the end of 2020, no commodity datasets indicate agricultural use, but a disturbance dataset indicates disturbances before the end of 2020, **Whisp will categorize the deforestation risk as <u>low</u>.** This approach accounts for the characteristics of some perennial crops, which can be established under significant canopy cover (e.g. coffee, cocoa); disturbances prior to 2020 are interpreted as potential evidence of crop establishment before the end of 2020, and thus not considered high risk. Because this step lowers the risk category, it uses a higher default threshold (50% of the plot area) than most other indicators (10%).
+  If one or more treecover datasets indicate tree cover on a plot by the end of 2020, no commodity datasets indicate agricultural use, but a disturbance dataset indicates disturbances before the end of 2020, **Whisp will categorize the deforestation risk as <u>low</u>.** This approach accounts for the characteristics of some perennial crops, which can be established under significant canopy cover (e.g. coffee, cocoa); disturbances prior to 2020 are interpreted as potential evidence of crop establishment before the end of 2020, and thus not considered high risk.
 
   Now, if the datasets for questions 1–3 indicate that there was tree cover, but no agriculture and no disturbances before or by the end of 2020, the Whisp algorithm checks whether degradation or deforestation have been reported in a disturbance dataset after 2020-12-31. If they have, **Whisp will categorize the deforestation risk as <u>high</u>.** <br>
   However, under the same circumstances but with <u>no</u> disturbances reported after 2020-12-31 there is insufficient evidence and the **Whisp output will be "More info needed".** Such can be the case for, e.g., cocoa or coffee grown under the shade of treecover or agroforestry.
@@ -154,7 +158,7 @@ Each risk column holds one of the values `low`, `high` or `more_info_needed` (sh
   - Plantation forest: **low**.
   - Forest with no forest type mapped: **more info needed**.
 
-  The decision trees are defined in [risk.py](https://github.com/forestdatapartnership/whisp/blob/main/src/openforis_whisp/risk.py) (`DECISION_TREES`; the timber one is `TIMBER_ROOT_TREE`). `openforis_whisp.decision_tree_recipe()` returns each one as data (the questions, the columns each reads, the end points, and each indicator's default threshold and datasets), for anyone rebuilding or displaying a decision tree.
+  The decision trees are defined in [risk.py](https://github.com/forestdatapartnership/whisp/blob/main/src/openforis_whisp/risk.py) (`DECISION_TREES`; the timber one is `TIMBER_ROOT_TREE`). `openforis_whisp.decision_tree_recipe()` returns each one as data (the questions, the columns each uses, the end points, and each indicator's default threshold and datasets), for anyone rebuilding or displaying a decision tree.
 
   The decision trees will change over time as data and methods improve (as the timber one has in 3.0.0a24). Indicator and risk columns may change too: new columns are added alongside the old ones, which are kept for a while and flagged as deprecated in the release notes before they are removed.
 
@@ -212,7 +216,7 @@ Before submitting a request, consider the following:
 
 ### Adding your own data directly
 
-The python notebooks allow the user to add custom data layers. You can edit the Prepare layers section to do this in the [Colab Notebook](https://github.com/forestdatapartnership/whisp/blob/main/notebooks/Colab_whisp_geojson_to_csv.ipynb)
+The python notebooks allow the user to add custom data layers. You can edit the Prepare inputs section to do this in the [Colab Notebook](https://github.com/forestdatapartnership/whisp/blob/main/notebooks/Colab_whisp_geojson_to_csv.ipynb).
 To add your own data directly you will need some coding experience as well as familiarity with Google Earth Engine.
 
 
