@@ -232,7 +232,7 @@ def test_timber_decision_tree_terminals() -> None:
         _timber_row(
             "plantation_agriculture_after_2020",
             "more_info_needed",
-            "more-info: plantation forest 2020, agriculture after 2020 (possible harvest)",
+            "more-info: plantation forest 2020, agriculture after 2020 (possible timber harvest)",
             **{_IND_1: "yes", _IND_16: "yes", _IND_10: "yes"},
         ),
         _timber_row(
@@ -240,14 +240,14 @@ def test_timber_decision_tree_terminals() -> None:
             # is more info too (not high, and never low)
             "primary_and_plantation_agriculture_after_2020",
             "more_info_needed",
-            "more-info: plantation forest 2020, agriculture after 2020 (possible harvest)",
+            "more-info: plantation forest 2020, agriculture after 2020 (possible timber harvest)",
             **{_IND_1: "yes", _IND_5: "yes", _IND_16: "yes", _IND_10: "yes"},
         ),
         _timber_row(
             # the common overlap: a planted forest map and a plantation forest map on the same plot
             "planted_and_plantation_agriculture_after_2020",
             "more_info_needed",
-            "more-info: plantation forest 2020, agriculture after 2020 (possible harvest)",
+            "more-info: plantation forest 2020, agriculture after 2020 (possible timber harvest)",
             **{_IND_1: "yes", _IND_14: "yes", _IND_16: "yes", _IND_10: "yes"},
         ),
         _timber_row(
@@ -255,7 +255,7 @@ def test_timber_decision_tree_terminals() -> None:
             # forest); pinned so that closing the gap shows up here
             "plantation_gain_and_agriculture_after_2020",
             "more_info_needed",
-            "more-info: plantation forest 2020, agriculture after 2020 (possible harvest)",
+            "more-info: plantation forest 2020, agriculture after 2020 (possible timber harvest)",
             **{
                 _IND_1: "yes",
                 _IND_6: "yes",

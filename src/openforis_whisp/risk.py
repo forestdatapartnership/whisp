@@ -699,7 +699,7 @@ TIMBER_ROOT_TREE = {
             "q": "plantation_2020_harvest",
             "yes": _timber_leaf(
                 "more_info_needed",
-                "more-info: plantation forest 2020, agriculture after 2020 (possible harvest)",
+                "more-info: plantation forest 2020, agriculture after 2020 (possible timber harvest)",
             ),
             "no": _timber_leaf("high", "high: deforestation"),
         },
@@ -913,7 +913,7 @@ DECISION_TREES = {
             "low: primary 2020 -> other land": 16,
             "more-info: forest 2020, unclassified": 19,
             "more-info: primary 2020, disturbed after 2020": 21,
-            "more-info: plantation forest 2020, agriculture after 2020 (possible harvest)": 23,
+            "more-info: plantation forest 2020, agriculture after 2020 (possible timber harvest)": 23,
         },
         "retired_codes": [8, 9, 10, 13, 14, 15, 17, 18, 20, 22],
     },
