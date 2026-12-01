@@ -48,6 +48,16 @@ def get_logger(name):
     return logging.getLogger(name)
 
 
+_SHARED_IMAGES = {}
+
+
+def _get_shared_image(asset_id):
+    """Reuse raw asset references without loading them at import time."""
+    if asset_id not in _SHARED_IMAGES:
+        _SHARED_IMAGES[asset_id] = ee.Image(asset_id)
+    return _SHARED_IMAGES[asset_id]
+
+
 # Add datasets below
 
 # tree cover datasets
@@ -72,7 +82,7 @@ def g_jrc_gfc_2020_prep():
 
 # GFC_TC_2020
 def g_glad_gfc_10pc_prep():
-    gfc = ee.Image("UMD/hansen/global_forest_change_2025_v1_13")
+    gfc = _get_shared_image("UMD/hansen/global_forest_change_2025_v1_13")
     gfc_treecover2000 = gfc.select(["treecover2000"])
     # lossyear 0 means no loss, so only 1-20 count as loss in 2001-2020
     gfc_loss2001_2020 = (
@@ -90,7 +100,7 @@ def g_glad_pht_prep():
     primary_ht_forests2001 = (
         primary_ht_forests2001_raw.select("Primary_HT_forests").mosaic().selfMask()
     )
-    gfc = ee.Image("UMD/hansen/global_forest_change_2025_v1_13")
+    gfc = _get_shared_image("UMD/hansen/global_forest_change_2025_v1_13")
     # lossyear 0 means no loss, so only 1-20 count as loss in 2001-2020
     gfc_loss2001_2020 = (
         gfc.select(["lossyear"]).gt(0).And(gfc.select(["lossyear"]).lte(20))
@@ -838,7 +848,7 @@ def g_tmf_deg_per_year_prep():
 # GFC_loss_year_2001 to GFC_loss_year_2025 (correct for version 13)
 def g_glad_gfc_loss_per_year_prep():
     # Load the Global Forest Change dataset
-    gfc = ee.Image("UMD/hansen/global_forest_change_2025_v1_13")
+    gfc = _get_shared_image("UMD/hansen/global_forest_change_2025_v1_13")
     img_stack = None
     # Generate an image based on GFC with one band of forest tree loss per year from 2001 to 2025
     for i in range(1, 25 + 1):
@@ -1301,7 +1311,7 @@ def g_tmf_def_after_2020_prep():
 # GFC_loss_before_2020 (loss within 10 percent cover; includes 2020; correct for version 13)
 def g_glad_gfc_loss_before_2020_prep():
     # Load the Global Forest Change dataset
-    gfc = ee.Image("UMD/hansen/global_forest_change_2025_v1_13")
+    gfc = _get_shared_image("UMD/hansen/global_forest_change_2025_v1_13")
     # lossyear 0 means no loss, so only 1-20 count as loss in 2001-2020
     gfc_loss = (
         gfc.select(["lossyear"])
@@ -1315,7 +1325,7 @@ def g_glad_gfc_loss_before_2020_prep():
 # GFC_loss_after_2020 (loss within 10 percent cover; correct for version 13)
 def g_glad_gfc_loss_after_2020_prep():
     # Load the Global Forest Change dataset
-    gfc = ee.Image("UMD/hansen/global_forest_change_2025_v1_13")
+    gfc = _get_shared_image("UMD/hansen/global_forest_change_2025_v1_13")
     gfc_loss = gfc.select(["lossyear"]).gt(20).And(gfc.select(["treecover2000"]).gt(10))
     return gfc_loss.rename("GFC_loss_after_2020").selfMask()
 
@@ -1430,7 +1440,7 @@ def g_logging_concessions_before_2020_prep():
 
 ##########################primary forests###############################################
 def nbr_terraclass_amz20_primary_prep():
-    tcamz20 = ee.Image("projects/ee-whisp/assets/NBR/terraclass_amz_2020")
+    tcamz20 = _get_shared_image("projects/ee-whisp/assets/NBR/terraclass_amz_2020")
     tcamz20_f = tcamz20.eq(1)
     return tcamz20_f.rename("nBR_INPE_TC_primary_forest_Amazon_2020").selfMask()
 
@@ -1475,7 +1485,7 @@ def nbr_bfs_pmp_f20_prep():
 
 ##########################secondary forests###############################################
 def nbr_terraclass_amz20_secondary_prep():
-    tcamz20 = ee.Image("projects/ee-whisp/assets/NBR/terraclass_amz_2020")
+    tcamz20 = _get_shared_image("projects/ee-whisp/assets/NBR/terraclass_amz_2020")
     tcamz20_f = tcamz20.eq(2)
     return tcamz20_f.rename("nBR_INPE_TC_secondary_forest_Amazon_2020").selfMask()
 
@@ -1502,7 +1512,7 @@ def nbr_bfs_cer_f20_prep():
 # Cerrado and could false-HIGH savanna-to-agriculture as deforestation.
 # Genuine dense Cerrado forest is still gated via DN=3 plus the BFS Cerrado polygons and the global members.
 def nbr_mapbiomasc10_f20_prep():
-    mapbiomasc10_20 = ee.Image(
+    mapbiomasc10_20 = _get_shared_image(
         "projects/mapbiomas-public/assets/brazil/lulc/collection10/mapbiomas_brazil_collection10_integration_v1"
     ).select("classification_2020")
     mapbiomasc10_20_forest = (
@@ -1522,7 +1532,7 @@ def nbr_mapbiomasc10_f20_prep():
 # Subsetting criteria: silviculture (DN=9)
 # the resulting dataset shows monospecific commercial plantations, mostly eucalyptus and pinus.
 def nbr_terraclass_amz20_silv_prep():
-    tcamz20 = ee.Image("projects/ee-whisp/assets/NBR/terraclass_amz_2020")
+    tcamz20 = _get_shared_image("projects/ee-whisp/assets/NBR/terraclass_amz_2020")
     tcamz20_silviculture = tcamz20.eq(9)
     return tcamz20_silviculture.rename(
         "nBR_INPE_TCsilviculture_Amazon_2020"  # pragma: allowlist secret
@@ -1533,7 +1543,7 @@ def nbr_terraclass_amz20_silv_prep():
 # Subsetting criteria: silviculture (DN=9)
 # the resulting dataset shows monospecific commercial plantations, mostly eucalyptus and pinus.
 def nbr_terraclass_silv_cer20_prep():
-    tccer20 = ee.Image("projects/ee-whisp/assets/NBR/terraclass_cer_2020")
+    tccer20 = _get_shared_image("projects/ee-whisp/assets/NBR/terraclass_cer_2020")
     tccer20_silviculture = tccer20.eq(9)
     return tccer20_silviculture.rename(
         "nBR_INPE_TCsilviculture_Cerrado_2020"
@@ -1546,7 +1556,7 @@ def nbr_terraclass_silv_cer20_prep():
 # the resulting dataset shows forest plantation in 2020
 # Migrated C9 -> C10: same class code 9 (stable in C10 legend), same classification_2020 band.
 def nbr_mapbiomasc10_silv20_prep():
-    mapbiomasc10_20 = ee.Image(
+    mapbiomasc10_20 = _get_shared_image(
         "projects/mapbiomas-public/assets/brazil/lulc/collection10/mapbiomas_brazil_collection10_integration_v1"
     ).select("classification_2020")
     mapbiomasc10_20_silviculture = mapbiomasc10_20.eq(9)
@@ -1561,7 +1571,7 @@ def nbr_mapbiomasc10_silv20_prep():
 # silviculture) in 2024. A stand in rotation or new plantation forest on pasture is not counted. Brazil only,
 # latest year 2024.
 def nbr_mapbiomasc10_silv_gain_after_2020_prep():
-    mapbiomasc10 = ee.Image(
+    mapbiomasc10 = _get_shared_image(
         "projects/mapbiomas-public/assets/brazil/lulc/collection10/mapbiomas_brazil_collection10_integration_v1"
     )
     lulc_2020 = mapbiomasc10.select("classification_2020")
@@ -1588,7 +1598,7 @@ def nbr_mapbiomasc10_silv_gain_after_2020_prep():
 # NB pasture re-inflates the extent vs a crops-only signal, so for the cropland-convergence comparison
 # (matching ESRI/GLAD cropland) a separate crops-only variant will be needed later; deferred for now.
 def nbr_mapbiomasc10_ag_gain_after_2020_prep():
-    mapbiomasc10 = ee.Image(
+    mapbiomasc10 = _get_shared_image(
         "projects/mapbiomas-public/assets/brazil/lulc/collection10/mapbiomas_brazil_collection10_integration_v1"
     )
     ag_classes = [
@@ -1626,7 +1636,7 @@ def nbr_mapbiomasc10_ag_gain_after_2020_prep():
 # other land (not agriculture, so outside the EUDR deforestation definition, as one example). Mining is
 # captured both here (class 30) and by the global Tang & Werner + Maus footprint.
 def _mapbiomasc10_other_land(year):
-    c = ee.Image(
+    c = _get_shared_image(
         "projects/mapbiomas-public/assets/brazil/lulc/collection10/mapbiomas_brazil_collection10_integration_v1"
     ).select("classification_%d" % year)
     solid = [
@@ -1783,9 +1793,9 @@ def nbr_deter_amazon_after_2020_prep():
 # Subsetting criteria: perennial (DN=12) and semi-perennial (DN=13) crops
 # the resulting dataset shows perennial and semi-perennial crops in 2020
 def nbr_terraclass_amz_cer20_pc_prep():
-    tcamz20 = ee.Image("projects/ee-whisp/assets/NBR/terraclass_amz_2020")
+    tcamz20 = _get_shared_image("projects/ee-whisp/assets/NBR/terraclass_amz_2020")
     tcamz20_pc = tcamz20.eq(12).Or(tcamz20.eq(13))
-    tccer20 = ee.Image("projects/ee-whisp/assets/NBR/terraclass_cer_2020")
+    tccer20 = _get_shared_image("projects/ee-whisp/assets/NBR/terraclass_cer_2020")
     tccer20_pc = tccer20.eq(12).Or(tccer20.eq(13))
     tc_pc = ee.ImageCollection([tcamz20_pc, tccer20_pc]).mosaic()
     return tc_pc.rename("nBR_INPE_TCamz_cer_perennial_2020").selfMask()
@@ -1797,7 +1807,7 @@ def nbr_terraclass_amz_cer20_pc_prep():
 # the resulting dataset shows coffee area in 2020
 # Migrated C9 -> C10: same class code 46 (stable in C10 legend), same classification_2020 band.
 def nbr_mapbiomasc10_cof_prep():
-    mapbiomasc10_20 = ee.Image(
+    mapbiomasc10_20 = _get_shared_image(
         "projects/mapbiomas-public/assets/brazil/lulc/collection10/mapbiomas_brazil_collection10_integration_v1"
     ).select("classification_2020")
     mapbiomasc10_20_coffee = mapbiomasc10_20.eq(46)
@@ -1810,7 +1820,7 @@ def nbr_mapbiomasc10_cof_prep():
 # the resulting dataset shows palm oil area in 2020
 # Migrated C9 -> C10: same class code 35 (stable in C10 legend), same classification_2020 band.
 def nbr_mapbiomasc10_po_prep():
-    mapbiomasc10_20 = ee.Image(
+    mapbiomasc10_20 = _get_shared_image(
         "projects/mapbiomas-public/assets/brazil/lulc/collection10/mapbiomas_brazil_collection10_integration_v1"
     ).select("classification_2020")
     mapbiomasc10_20_palm = mapbiomasc10_20.eq(35)
@@ -1835,7 +1845,7 @@ def nbr_mapbiomasc10_po_prep():
 # this function selected 35 and 46 by mistake, which duplicated those two layers and left citrus and
 # other perennials out of the indicator.
 def nbr_mapbiomasc10_pc_prep():
-    mapbiomasc10_20 = ee.Image(
+    mapbiomasc10_20 = _get_shared_image(
         "projects/mapbiomas-public/assets/brazil/lulc/collection10/mapbiomas_brazil_collection10_integration_v1"
     ).select("classification_2020")
     mapbiomasc10_20_pc = mapbiomasc10_20.eq(47).Or(mapbiomasc10_20.eq(48))
@@ -1850,9 +1860,9 @@ def nbr_mapbiomasc10_pc_prep():
 # Subsetting criteria: annual/temporary 1 cycle (DN=14) or more than 1 cycle (DN=15)
 # the resulting dataset shows temporary crop in 2020
 def nbr_terraclass_amz_cer20_ac_prep():
-    tcamz20 = ee.Image("projects/ee-whisp/assets/NBR/terraclass_amz_2020")
+    tcamz20 = _get_shared_image("projects/ee-whisp/assets/NBR/terraclass_amz_2020")
     tcamz20_ac = tcamz20.eq(14).Or(tcamz20.eq(15))
-    tccer20 = ee.Image("projects/ee-whisp/assets/NBR/terraclass_cer_2020")
+    tccer20 = _get_shared_image("projects/ee-whisp/assets/NBR/terraclass_cer_2020")
     tccer20_ac = tccer20.eq(14).Or(tccer20.eq(15))
     tc_ac = ee.ImageCollection([tcamz20_ac, tccer20_ac]).mosaic()
     return tc_ac.rename("nBR_INPE_TCamz_cer_annual_2020").selfMask()
@@ -1864,7 +1874,7 @@ def nbr_terraclass_amz_cer20_ac_prep():
 # the resulting dataset shows soybean plantation area in 2020
 # Migrated C9 -> C10: same class code 39 (stable in C10 legend), same classification_2020 band.
 def nbr_mapbiomasc10_soy_prep():
-    mapbiomasc10_20 = ee.Image(
+    mapbiomasc10_20 = _get_shared_image(
         "projects/mapbiomas-public/assets/brazil/lulc/collection10/mapbiomas_brazil_collection10_integration_v1"
     ).select("classification_2020")
     mapbiomasc10_20_soy = mapbiomasc10_20.eq(39)
@@ -1880,7 +1890,7 @@ def nbr_mapbiomasc10_soy_prep():
 # the resulting dataset shows temporary crop area other than soy, includes sugar cane, rice, and cotton
 # Migrated C9 -> C10: same class codes 41,20,40,62 (stable in C10 legend), same classification_2020 band.
 def nbr_mapbiomasc10_ac_prep():
-    mapbiomasc10_20 = ee.Image(
+    mapbiomasc10_20 = _get_shared_image(
         "projects/mapbiomas-public/assets/brazil/lulc/collection10/mapbiomas_brazil_collection10_integration_v1"
     ).select("classification_2020")
     mapbiomasc10_20_ac = (
@@ -1900,7 +1910,7 @@ def nbr_mapbiomasc10_ac_prep():
 
 # the resulting dataset shows 2020 pasture area in the Amazon
 def nbr_terraclass_amz20_pasture_prep():
-    tcamz20 = ee.Image("projects/ee-whisp/assets/NBR/terraclass_amz_2020")
+    tcamz20 = _get_shared_image("projects/ee-whisp/assets/NBR/terraclass_amz_2020")
     tcamz20_pasture = tcamz20.eq(10).Or(tcamz20.eq(11))
     return tcamz20_pasture.rename("nBR_INPE_TCamz_pasture_2020").selfMask()
 
@@ -1912,7 +1922,7 @@ def nbr_terraclass_amz20_pasture_prep():
 
 
 def nbr_terraclass_cer20_ac_prep():
-    tccer20 = ee.Image("projects/ee-whisp/assets/NBR/terraclass_cer_2020")
+    tccer20 = _get_shared_image("projects/ee-whisp/assets/NBR/terraclass_cer_2020")
     tccer20_pasture = tccer20.eq(11)
     return tccer20_pasture.rename("nBR_INPE_TCcer_pasture_2020").selfMask()
 
@@ -1924,7 +1934,7 @@ def nbr_terraclass_cer20_ac_prep():
 # the resulting dataset shows pasture area in 2020 in Brazil
 # Migrated C9 -> C10: same class code 15 (stable in C10 legend), same classification_2020 band.
 def nbr_mapbiomasc10_pasture_prep():
-    mapbiomasc10_20 = ee.Image(
+    mapbiomasc10_20 = _get_shared_image(
         "projects/mapbiomas-public/assets/brazil/lulc/collection10/mapbiomas_brazil_collection10_integration_v1"
     ).select("classification_2020")
     mapbiomasc10_20_pasture = mapbiomasc10_20.eq(15)
