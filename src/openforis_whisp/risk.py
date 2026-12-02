@@ -596,13 +596,16 @@ def add_risk_pcrop_col(
     # collected in a list and assigned once, so rows sharing an index label each keep their own risk
     risks = []
     for _, row in df.iterrows():
-        # If any of the first three indicators suggest low risk, set risk to "low"
-        if (
-            row[ind_1_name] == low_name
-            or row[ind_2_name] == high_name
-            or row[ind_3_name] == high_name
-        ):
+        # No forest in 2020, or a commodity in 2020: "low"
+        if row[ind_1_name] == low_name or row[ind_2_name] == high_name:
             risks.append("low")
+        # A disturbance before 2020: "low", unless a disturbance after 2020 is also found. A plot disturbed on
+        # both sides of the cut-off date may have regrown and been cleared again, so "more_info_needed"
+        elif row[ind_3_name] == high_name:
+            if row[ind_4_name] == high_name:
+                risks.append("more_info_needed")
+            else:
+                risks.append("low")
         # If none of the first three indicators suggest low risk and Indicator 4 suggests no risk, set risk to "more_info_needed"
         elif row[ind_4_name] == low_name:
             risks.append("more_info_needed")
@@ -768,7 +771,14 @@ PCROP_ROOT_TREE = {
         "yes": {"risk": "low", "pathway": "low: commodity 2020"},
         "no": {
             "q": "disturbance_before_2020",
-            "yes": {"risk": "low", "pathway": "low: disturbance before 2020"},
+            "yes": {
+                "q": "disturbance_after_2020_before",
+                "yes": {
+                    "risk": "more_info_needed",
+                    "pathway": "more-info: disturbance before and after 2020",
+                },
+                "no": {"risk": "low", "pathway": "low: disturbance before 2020"},
+            },
             "no": {
                 "q": "disturbance_after_2020",
                 "yes": {
@@ -809,12 +819,15 @@ _CROP_LABELS = {
     "commodities_2020": "Commodity / agriculture in 2020?",
     "disturbance_before_2020": "Disturbance before 2020?",
     "disturbance_after_2020": "Disturbance after 2020?",
+    # the same question, asked on plots with a disturbance before 2020
+    "disturbance_after_2020_before": "Disturbance after 2020?",
 }
 _CROP_COLUMNS = {
     "treecover_2020": ["Ind_01_treecover"],
     "commodities_2020": ["Ind_02_commodities"],
     "disturbance_before_2020": ["Ind_03_disturbance_before_2020"],
     "disturbance_after_2020": ["Ind_04_disturbance_after_2020"],
+    "disturbance_after_2020_before": ["Ind_04_disturbance_after_2020"],
 }
 
 DECISION_TREES = {
@@ -830,6 +843,7 @@ DECISION_TREES = {
             "low: disturbance before 2020": 3,
             "more-info: treecover 2020, no disturbance after 2020": 4,
             "high: treecover 2020, disturbance after 2020": 5,
+            "more-info: disturbance before and after 2020": 8,
         },
         "retired_codes": [],
     },

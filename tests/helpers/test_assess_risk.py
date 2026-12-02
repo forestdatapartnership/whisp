@@ -636,6 +636,31 @@ def test_recipe_rebuilds_every_outcome():
             ), (name, row)
 
 
+def test_pcrop_disturbance_before_and_after_2020_is_more_info():
+    """A disturbance before 2020 gives low for perennial crops (the crop may have been planted under the canopy
+    before the cut-off date), unless a disturbance after 2020 is also found: the forest may have regrown and
+    been cleared again, which gives more info."""
+    for after, expected in (("yes", "more_info_needed"), ("no", "low")):
+        df = pd.DataFrame(
+            [
+                {
+                    "Ind_01_treecover": "yes",
+                    "Ind_02_commodities": "no",
+                    "Ind_03_disturbance_before_2020": "yes",
+                    "Ind_04_disturbance_after_2020": after,
+                }
+            ]
+        )
+        add_risk_pcrop_col(
+            df,
+            "Ind_01_treecover",
+            "Ind_02_commodities",
+            "Ind_03_disturbance_before_2020",
+            "Ind_04_disturbance_after_2020",
+        )
+        assert df.iloc[0]["risk_pcrop"] == expected
+
+
 # ---- Timber and crop outcomes on the 50 standard test plots (the GeoJSON fixture above), so that any change to the
 # decision trees shows up. Their zonal statistics are saved (dataset columns only, no geometry), so the test runs
 # offline and live data updates cannot change it; the expected_* columns hold their outcomes. A dataset added to
