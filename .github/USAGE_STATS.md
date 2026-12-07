@@ -2,17 +2,18 @@
 
 > Auto-updated weekly by [GitHub Actions](workflows/collect_usage_metrics.yml).
 
-#### Nov 2026 (2026-11)
+#### Dec 2026 (2026-12)
 
-**Local use** — Desktop installs: **268** · GitHub clones: **—**
+**Local use** — Desktop installs: **275** · GitHub clones: **—**
 
-**Wider use** — Colab/Linux: **6173** · Countries: **3**
+**Wider use** — Colab/Linux: **6437** · Countries: **21**
 
 ### Monthly Breakdown
 
 | Month | PyPI: Desktop (Win+Mac) | PyPI: Colab/Linux | PyPI: Other/Unknown | PyPI: Countries | GitHub: Clones | GitHub: Stars | Release |
 |-------|------------------------:|------------------:|--------------------:|----------------:|---------------:|--------------:|---------|
-| 2026-11 | 268 | 6173 | 2196 | 3 | — | 44 | 3.0.0a25 |
+| 2026-12 | 275 | 6437 | 2207 | 21 | — | 44 |  |
+| 2026-11 | 268 | 6173 | 2196 | 36 | — |  | 3.0.0a25 |
 | 2026-10 | 319 | 3853 | 1956 | 39 | — |  | 3.0.0a22 |
 | 2026-09 | — | — | — | 31 | — |  | 3.0.0a18 |
 | 2026-08 | — | — | — | — | — |  | 3.0.0a17 |
@@ -32,33 +33,40 @@
 | 2025-04 | 12 | 51 | 529 | 21 | — |  | 1.0.0a1 |
 | 2025-03 | 115 | 108 | 1137 | 43 | — |  | 0.1.0a8 |
 
-### Top Countries — Nov 2026 (2026-11)
+### Top Countries — Dec 2026 (2026-12)
 
 | Country | Downloads |
 |---------|----------:|
-| US | 146 |
-| KR | 8 |
-| CZ | 3 |
+| US | 401 |
+| GB | 16 |
+| FR | 13 |
+| DE | 7 |
+| CA | 6 |
+| IE | 6 |
+| SG | 6 |
+| NL | 4 |
+| CH | 3 |
+| PL | 3 |
 
 ### Top Countries — All Time
 
 | Country | Downloads |
 |---------|----------:|
-| US | 6,650 |
-| FR | 417 |
-| HK | 405 |
-| DE | 328 |
-| CN | 294 |
-| SG | 278 |
+| US | 8,819 |
+| FR | 472 |
+| HK | 450 |
+| DE | 399 |
+| CN | 325 |
+| SG | 308 |
 | PE | 270 |
-| IT | 214 |
-| GB | 146 |
-| RU | 135 |
-| CA | 112 |
-| NL | 105 |
-| SE | 76 |
-| CH | 57 |
-| IE | 54 |
+| IT | 218 |
+| GB | 169 |
+| RU | 139 |
+| CA | 125 |
+| NL | 121 |
+| SE | 87 |
+| IE | 76 |
+| CH | 63 |
 
 ---
 
