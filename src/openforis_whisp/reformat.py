@@ -27,8 +27,8 @@ logger = StdoutLogger(__name__)
 # Shown when validation drops result columns that have no lookup row (#206). Sent through the whisp
 # logger: concurrent and sequential runs set this module's logger to ERROR (_suppress_verbose_output)
 _LEFT_OUT_MSG = (
-    "Columns left out of the results because they have no row in lookup_datasets.csv: {}. "
-    "To keep them, add a row there or pass them in custom_bands."
+    "Columns left out of the results (not in Whisp's list of output columns): {}. "
+    "If these come from layers you added yourself, list their names in custom_bands to keep them."
 )
 
 
