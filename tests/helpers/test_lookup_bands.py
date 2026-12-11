@@ -1,10 +1,13 @@
 """Columns with no row in lookup_datasets.csv are dropped from the output (#206).
 
 The first test checks Whisp's own bands and lookup rows match (one Earth Engine call, all national datasets
-included). The second checks a user's extra columns that get dropped are named in a warning.
+included). The second checks each national function's prefix (nbr_, nci_ ...) matches its row's ISO2_code, since
+the image and the lookup are filtered by country separately. The third checks a user's extra columns that get
+dropped are named in a warning.
 """
 
 import logging
+import re
 
 import pandas as pd
 
@@ -21,6 +24,18 @@ def test_every_band_has_a_lookup_row_and_every_row_a_band():
     rows = set(lookup.loc[lookup["theme"] != "context_and_metadata", "name"])
     assert not bands - names, f"bands with no lookup row: {sorted(bands - names)}"
     assert not rows - bands, f"lookup rows with no band: {sorted(rows - bands)}"
+
+
+def test_national_function_prefix_matches_iso2_code():
+    mismatches = []
+    for name, func, iso2 in lookup[
+        ["name", "corresponding_variable", "ISO2_code"]
+    ].itertuples(index=False):
+        prefix = re.match(r"n([a-z]{2})_", str(func))
+        code = "" if pd.isna(iso2) else str(iso2).lower()
+        if (prefix.group(1) if prefix else "") != code:
+            mismatches.append((name, func, iso2))
+    assert not mismatches, f"function prefix and ISO2_code differ: {mismatches}"
 
 
 def test_dropped_columns_are_named_in_a_warning():
