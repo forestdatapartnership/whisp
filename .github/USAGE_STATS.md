@@ -2,24 +2,26 @@
 
 > Auto-updated weekly by [GitHub Actions](workflows/collect_usage_metrics.yml).
 
-#### Dec 2026 (2026-12)
+#### Nov 2026 (2026-11)
 
-**Local use** — Desktop installs: **275** · GitHub clones: **—**
+**Local use** — Desktop installs: **48** · GitHub clones: **81**
 
-**Wider use** — Colab/Linux: **6437** · Countries: **21**
+**Wider use** — Colab/Linux: **2478** · Countries: **39**
 
 ### Monthly Breakdown
 
 | Month | PyPI: Desktop (Win+Mac) | PyPI: Colab/Linux | PyPI: Other/Unknown | PyPI: Countries | GitHub: Clones | GitHub: Stars | Release |
 |-------|------------------------:|------------------:|--------------------:|----------------:|---------------:|--------------:|---------|
-| 2026-12 | 275 | 6437 | 2207 | 21 | — | 44 |  |
-| 2026-11 | 268 | 6173 | 2196 | 36 | — |  | 3.0.0a25 |
-| 2026-10 | 319 | 3853 | 1956 | 39 | — |  | 3.0.0a22 |
-| 2026-09 | — | — | — | 31 | — |  | 3.0.0a18 |
-| 2026-08 | — | — | — | — | — |  | 3.0.0a17 |
-| 2026-07 | — | — | — | — | — |  | 3.0.0a16 |
-| 2026-05 | — | — | — | — | — |  | 3.0.0a14 |
-| 2026-03 | — | — | — | — | — |  | 3.0.0a13 |
+| 2026-12 (to 10 Dec) | 11 | 581 | 107 | 24 | 206 | 44 |  |
+| 2026-11 | 48 | 2478 | 515 | 39 | 81 |  | 3.0.0a25 |
+| 2026-10 | 49 | 1400 | 699 | 39 | — |  | 3.0.0a22 |
+| 2026-09 | 40 | 1049 | 191 | 32 | — |  | 3.0.0a18 |
+| 2026-08 | 46 | 677 | 457 | 32 | — |  | 3.0.0a17 |
+| 2026-07 | 69 | 404 | 247 | 33 | — |  | 3.0.0a16 |
+| 2026-06 | 20 | 252 | 103 | 18 | — |  |  |
+| 2026-05 | 91 | 353 | 338 | 26 | — |  | 3.0.0a14 |
+| 2026-04 | 12 | 338 | 48 | 17 | — |  |  |
+| 2026-03 | 20 | 157 | 410 | 40 | — |  | 3.0.0a13 |
 | 2026-02 | 28 | 213 | 420 | 32 | — |  | 3.0.0a11 |
 | 2026-01 | 7 | 196 | 211 | 18 | — |  | 3.0.0a8 |
 | 2025-12 | 8 | 196 | 233 | 24 | — |  | 3.0.0a7 |
@@ -33,43 +35,43 @@
 | 2025-04 | 12 | 51 | 529 | 21 | — |  | 1.0.0a1 |
 | 2025-03 | 115 | 108 | 1137 | 43 | — |  | 0.1.0a8 |
 
-### Top Countries — Dec 2026 (2026-12)
+### Top Countries — Nov 2026 (2026-11)
 
 | Country | Downloads |
 |---------|----------:|
-| US | 401 |
-| GB | 16 |
-| FR | 13 |
-| DE | 7 |
-| CA | 6 |
-| IE | 6 |
-| SG | 6 |
-| NL | 4 |
-| CH | 3 |
-| PL | 3 |
+| US | 2,612 |
+| DE | 84 |
+| HK | 52 |
+| FR | 47 |
+| CN | 35 |
+| SG | 31 |
+| IE | 19 |
+| NL | 17 |
+| KR | 16 |
+| SE | 10 |
 
 ### Top Countries — All Time
 
 | Country | Downloads |
 |---------|----------:|
-| US | 8,819 |
-| FR | 472 |
-| HK | 450 |
-| DE | 399 |
-| CN | 325 |
-| SG | 308 |
-| PE | 270 |
-| IT | 218 |
-| GB | 169 |
-| RU | 139 |
-| CA | 125 |
-| NL | 121 |
-| SE | 87 |
-| IE | 76 |
-| CH | 63 |
+| US | 11,898 |
+| FR | 747 |
+| HK | 747 |
+| DE | 547 |
+| SG | 477 |
+| IE | 384 |
+| CN | 381 |
+| NL | 378 |
+| PE | 333 |
+| IT | 308 |
+| GB | 200 |
+| CA | 165 |
+| RU | 146 |
+| SE | 125 |
+| IN | 119 |
 
 ---
 
-**PyPI columns** = pip install downloads from [pypistats.org](https://pypistats.org). Desktop = Windows + macOS installs. Colab/Linux = Linux installs (mostly Colab/SEPAL notebooks). Other/Unknown = OS not reported (mirrors, bots, dependency resolvers). Countries = unique countries downloading (via BigQuery, excl. mirrors).
+**PyPI columns** = pip install downloads per calendar month, counted from the public PyPI download logs (via [ClickPy](https://clickpy.clickhouse.com), excl. mirrors). Desktop = Windows + macOS installs. Colab/Linux = Linux installs (mostly Colab/SEPAL notebooks). Other/Unknown = OS not reported (bots, dependency resolvers, browser downloads). Countries = unique countries downloading. A month marked “to” a date is still running.
 
-**GitHub columns** = data from GitHub Traffic API (14-day rolling window). Clones = unique users who cloned the repo. Stars = current total (snapshot, shown on latest month only).
+**GitHub columns** = data from GitHub Traffic API. Clones = unique users who cloned the repo each day, added up over the month (someone cloning on two days counts twice). Stars = current total (snapshot, shown on latest month only).

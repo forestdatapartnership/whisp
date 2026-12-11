@@ -7,6 +7,10 @@ from pathlib import Path
 
 PACKAGE = "openforis-whisp"
 OWNER, REPO = "forestdatapartnership", "whisp"
+# Free public copy of the PyPI download logs (ClickPy, hosted by ClickHouse). Same rows as
+# BigQuery's bigquery-public-data.pypi.file_downloads, with no account, key or query cost.
+PYPI_LOGS_URL = "https://sql-clickhouse.clickhouse.com:8443/?user=demo"
+MIRRORS = ("bandersnatch", "z3c.pypimirror", "Artifactory", "devpi")
 MONTH_NAMES = [
     "Jan",
     "Feb",
@@ -29,6 +33,13 @@ def month_label(ym):
     return f"{MONTH_NAMES[int(m) - 1]} {y} ({ym})"
 
 
+def month_end(ym):
+    """'2026-02' -> '2026-02-28'"""
+    y, m = int(ym[:4]), int(ym[5:])
+    first_of_next = datetime(y + m // 12, m % 12 + 1, 1)
+    return (first_of_next - timedelta(days=1)).strftime("%Y-%m-%d")
+
+
 DIR = Path(__file__).resolve().parent
 METRICS_CSV = DIR / "usage_metrics.csv"
 TRAFFIC_CSV = DIR / "github_traffic.csv"
@@ -36,201 +47,179 @@ COUNTRY_CSV = DIR / "country_downloads.csv"
 REPORT_MD = DIR.parent / "USAGE_STATS.md"
 
 
-def get(url):
+def get(url, data=None):
     headers = {"User-Agent": "whisp-metrics/1.0"}
     token = os.environ.get("GITHUB_TOKEN")
-    if token:
+    # The token goes to GitHub only, never to the other services queried here
+    if token and url.startswith("https://api.github.com/"):
         headers["Authorization"] = f"Bearer {token}"
     try:
-        req = urllib.request.Request(url, headers=headers)
-        with urllib.request.urlopen(req, timeout=30) as r:
+        req = urllib.request.Request(url, data=data, headers=headers)
+        with urllib.request.urlopen(req, timeout=60) as r:
             return json.loads(r.read())
     except Exception as e:
-        print(f"  WARN: {url.split('/')[-1]}: {e}", file=sys.stderr)
+        print(f"  WARN: {url.split('?')[0]}: {e}", file=sys.stderr)
         return None
 
 
+def warn(msg):
+    """Print a warning. In GitHub Actions it also shows as an annotation on the run page."""
+    if os.environ.get("GITHUB_ACTIONS"):
+        print(f"::warning title=Usage metrics::{msg}")
+    else:
+        print(f"  WARN: {msg}", file=sys.stderr)
+
+
+def read_csv(path):
+    if not path.exists():
+        return []
+    with open(path, encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def write_csv(path, fields, rows):
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=fields, extrasaction="ignore")
+        w.writeheader()
+        w.writerows(rows)
+
+
 def collect():
-    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    row = {"date": today}
+    now = datetime.now(timezone.utc)
+    # Last month and this month are recounted on every run; earlier months stay as stored.
+    # SINCE_MONTH (YYYY-MM, the workflow's manual input) recounts from further back.
+    last_month = (now.replace(day=1) - timedelta(days=1)).strftime("%Y-%m")
+    since = os.environ.get("SINCE_MONTH") or last_month
+    # Stops here on a mistyped month
+    since = datetime.strptime(since, "%Y-%m").strftime("%Y-%m")
+    collect_pypi(since)
+    collect_traffic(now.strftime("%Y-%m-%d"))
 
-    # PyPI downloads by OS (30-day)
-    d = get(f"https://pypistats.org/api/packages/{PACKAGE}/system?period=month")
-    for os_name in ("Windows", "Darwin", "Linux"):
-        row[os_name] = sum(
-            r["downloads"]
-            for r in (d or {}).get("data", [])
-            if r["category"] == os_name
+
+def collect_pypi(since):
+    """Recount PyPI downloads per calendar month from `since` ('YYYY-MM') on, by OS and by country."""
+    mirrors = ", ".join(f"'{m}'" for m in MIRRORS)
+    # Rows with no installer name ('') are left out as well as the mirrors: the BigQuery query
+    # used up to Feb 2026 dropped them too (NOT IN skips NULL), and the months must stay comparable
+    query = f"""
+        SELECT formatDateTime(date, '%Y-%m') AS month, system, country_code,
+               count() AS downloads, max(date) AS last_day
+        FROM pypi.pypi
+        WHERE project = '{PACKAGE}' AND date >= '{since}-01'
+          AND installer NOT IN ('', {mirrors})
+        GROUP BY month, system, country_code
+        FORMAT JSON
+    """
+    d = get(PYPI_LOGS_URL, data=query.encode())
+    if not d or d.get("exception") or not d.get("data"):
+        warn(
+            "PyPI downloads not collected (no usable answer from the download logs service). "
+            "The months already stored are kept and the next run recounts them."
         )
-    row["other"] = sum(
-        r["downloads"] for r in (d or {}).get("data", []) if r["category"] == "null"
-    )
-    row["total_all"] = sum(
-        row.get(k, 0) or 0 for k in ("Windows", "Darwin", "Linux", "other")
+        return
+
+    os_by_month = defaultdict(lambda: defaultdict(int))
+    country_downloads = defaultdict(int)
+    newest_day = ""
+    for r in d["data"]:
+        month, n = r["month"], int(r["downloads"])
+        os_name = (
+            r["system"] if r["system"] in ("Windows", "Darwin", "Linux") else "other"
+        )
+        os_by_month[month][os_name] += n
+        if r["country_code"]:
+            country_downloads[(month, r["country_code"])] += n
+        newest_day = max(newest_day, r["last_day"])
+
+    # One row per month, dated the month's last day (the current month: the newest day counted).
+    # Only the months in the answer are replaced, so a short answer cannot wipe stored months.
+    rows = [r for r in read_csv(METRICS_CSV) if r["date"][:7] not in os_by_month]
+    for month in sorted(os_by_month):
+        m = os_by_month[month]
+        rows.append(
+            {
+                "date": min(month_end(month), newest_day),
+                "Windows": m["Windows"],
+                "Darwin": m["Darwin"],
+                "Linux": m["Linux"],
+                "other": m["other"],
+                "total_all": sum(m.values()),
+            }
+        )
+    rows.sort(key=lambda r: r["date"])
+    write_csv(
+        METRICS_CSV, ["date", "Windows", "Darwin", "Linux", "other", "total_all"], rows
     )
 
-    # GitHub clones + views (14-day, needs token)
+    rows = [r for r in read_csv(COUNTRY_CSV) if r["month"] not in os_by_month]
+    for (month, country_code), n in country_downloads.items():
+        rows.append({"month": month, "country_code": country_code, "downloads": n})
+    rows.sort(key=lambda r: (r["month"], r["country_code"]))
+    write_csv(COUNTRY_CSV, ["month", "country_code", "downloads"], rows)
+
+    print(f"PyPI: recounted {', '.join(sorted(os_by_month))} (counted to {newest_day})")
+
+
+def collect_traffic(today):
+    """GitHub clones + views per day. The API only goes back 14 days, hence the weekly run."""
+    rows = {(r["date"], r["kind"]): r for r in read_csv(TRAFFIC_CSV)}
     for kind in ("clones", "views"):
         d = get(f"https://api.github.com/repos/{OWNER}/{REPO}/traffic/{kind}")
-        if d and kind in d:
-            row[f"{kind}_unique"] = d["uniques"]
-            for entry in d[kind]:
-                date = entry["timestamp"][:10]
-                _append_traffic(date, kind, entry["count"], entry["uniques"])
-        else:
-            row[f"{kind}_unique"] = None
-
-    # Append to metrics CSV
-    fields = [
-        "date",
-        "Windows",
-        "Darwin",
-        "Linux",
-        "other",
-        "total_all",
-        "clones_unique",
-        "views_unique",
-    ]
-    write_hdr = not METRICS_CSV.exists()
-    with open(METRICS_CSV, "a", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=fields)
-        if write_hdr:
-            w.writeheader()
-        w.writerow(row)
-
-    # BigQuery country downloads (last 30 days, needs GCP_SA_KEY)
-    collect_countries()
-
-    return row
-
-
-def collect_countries():
-    """Query BigQuery for country-level downloads (last 30 days). Skips if no credentials or already fresh."""
-    sa_key = os.environ.get("GCP_SA_KEY")
-    if not sa_key:
-        print("  SKIP: country query (no GCP_SA_KEY)", file=sys.stderr)
-        return
-
-    # Skip if we already have data for the current month (avoids burning BigQuery quota)
-    current_month = datetime.now(timezone.utc).strftime("%Y-%m")
-    if COUNTRY_CSV.exists():
-        with open(COUNTRY_CSV, encoding="utf-8") as f:
-            existing_months = {r["month"] for r in csv.DictReader(f)}
-        if current_month in existing_months:
-            print(
-                f"  SKIP: country data already exists for {current_month}",
-                file=sys.stderr,
+        if not d or kind not in d:
+            warn(
+                f"GitHub {kind} not collected: add or renew the TRAFFIC_TOKEN repo secret. "
+                "GitHub keeps 14 days only, so days that drop out of that window are lost."
             )
-            return
-
-    try:
-        from google.cloud import bigquery
-        from google.oauth2 import service_account
-    except ImportError:
-        print(
-            "  SKIP: country query (google-cloud-bigquery not installed)",
-            file=sys.stderr,
-        )
-        return
-
-    info = json.loads(sa_key)
-    creds = service_account.Credentials.from_service_account_info(info)
-    client = bigquery.Client(project=info["project_id"], credentials=creds)
-
-    since = (datetime.now(timezone.utc) - timedelta(days=30)).strftime("%Y-%m-%d")
-    query = f"""
-        SELECT
-            FORMAT_DATE('%Y-%m', DATE(timestamp)) as month,
-            country_code,
-            COUNT(*) as downloads
-        FROM `bigquery-public-data.pypi.file_downloads`
-        WHERE file.project = '{PACKAGE}'
-          AND DATE(timestamp) >= '{since}'
-          AND country_code IS NOT NULL
-          AND details.installer.name NOT IN ('bandersnatch', 'z3c.pypimirror', 'Artifactory', 'devpi')
-        GROUP BY month, country_code
-        ORDER BY month, downloads DESC
-    """
-    print("  Querying BigQuery for country downloads...")
-    results = list(client.query(query).result())
-
-    # Read existing data to merge
-    existing = {}
-    if COUNTRY_CSV.exists():
-        with open(COUNTRY_CSV, encoding="utf-8") as f:
-            for r in csv.DictReader(f):
-                existing[(r["month"], r["country_code"])] = r
-
-    # Update with new data (overwrites same month+country)
-    for r in results:
-        existing[(r.month, r.country_code)] = {
-            "month": r.month,
-            "country_code": r.country_code,
-            "downloads": r.downloads,
+            continue
+        # Days already stored are overwritten: the day of an earlier run was only part counted
+        for entry in d[kind]:
+            date = entry["timestamp"][:10]
+            rows[(date, kind)] = {
+                "date": date,
+                "kind": kind,
+                "count": entry["count"],
+                "uniques": entry["uniques"],
+            }
+        # Totals for the whole 14-day window (unique users over it, which daily rows cannot give)
+        rows[(today, f"{kind}_14d")] = {
+            "date": today,
+            "kind": f"{kind}_14d",
+            "count": d["count"],
+            "uniques": d["uniques"],
         }
-
-    # Write back
-    fields = ["month", "country_code", "downloads"]
-    with open(COUNTRY_CSV, "w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=fields)
-        w.writeheader()
-        for key in sorted(existing):
-            w.writerow(existing[key])
-
-    n_countries = len({r.country_code for r in results})
-    print(f"  Countries (last 30d): {n_countries}")
-
-
-def _append_traffic(date, kind, count, uniques):
-    """Append daily traffic row, skipping duplicates."""
-    existing = set()
-    if TRAFFIC_CSV.exists():
-        with open(TRAFFIC_CSV, encoding="utf-8") as f:
-            existing = {(r["date"], r["kind"]) for r in csv.DictReader(f)}
-    if (date, kind) in existing:
-        return
-    fields = ["date", "kind", "count", "uniques"]
-    write_hdr = not TRAFFIC_CSV.exists()
-    with open(TRAFFIC_CSV, "a", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=fields)
-        if write_hdr:
-            w.writeheader()
-        w.writerow({"date": date, "kind": kind, "count": count, "uniques": uniques})
+        print(f"GitHub {kind}: {d['uniques']} unique over the last 14 days")
+    if rows:
+        write_csv(
+            TRAFFIC_CSV,
+            ["date", "kind", "count", "uniques"],
+            [rows[k] for k in sorted(rows)],
+        )
 
 
 def generate_report():
     """Build USAGE_STATS.md from the accumulated CSVs."""
-    # Read metrics
-    rows = []
-    if METRICS_CSV.exists():
-        with open(METRICS_CSV, encoding="utf-8") as f:
-            rows = list(csv.DictReader(f))
-
     # Aggregate clones by month from traffic CSV
     clones_monthly = {}
-    if TRAFFIC_CSV.exists():
-        with open(TRAFFIC_CSV, encoding="utf-8") as f:
-            for r in csv.DictReader(f):
-                if r["kind"] == "clones":
-                    month = r["date"][:7]
-                    clones_monthly[month] = clones_monthly.get(month, 0) + int(
-                        r["uniques"]
-                    )
+    for r in read_csv(TRAFFIC_CSV):
+        if r["kind"] == "clones":
+            month = r["date"][:7]
+            clones_monthly[month] = clones_monthly.get(month, 0) + int(r["uniques"])
 
     # Pick latest metrics row per month
     by_month = {}
-    for r in rows:
+    for r in read_csv(METRICS_CSV):
         by_month[r["date"][:7]] = r
+
+    # Months still running (their row is dated before the month's last day)
+    unfinished = {mo for mo, r in by_month.items() if r["date"] != month_end(mo)}
 
     # Country data
     country_by_month = defaultdict(lambda: {"countries": set(), "total": 0})
     country_totals = defaultdict(int)
-    if COUNTRY_CSV.exists():
-        with open(COUNTRY_CSV, encoding="utf-8") as f:
-            for r in csv.DictReader(f):
-                country_by_month[r["month"]]["countries"].add(r["country_code"])
-                country_by_month[r["month"]]["total"] += int(r["downloads"])
-                country_totals[r["country_code"]] += int(r["downloads"])
+    for r in read_csv(COUNTRY_CSV):
+        country_by_month[r["month"]]["countries"].add(r["country_code"])
+        country_by_month[r["month"]]["total"] += int(r["downloads"])
+        country_totals[r["country_code"]] += int(r["downloads"])
 
     # Version history from PyPI
     version_by_month = {}
@@ -267,11 +256,13 @@ def generate_report():
     if d:
         stars = d.get("stargazers_count")
 
-    # --- Headline stats (latest month with actual data) ---
+    # --- Headline stats (latest finished month with actual data) ---
     latest_month = None
     headline_installs = headline_clones = None
     headline_linux = headline_countries = None
     for month in all_months:
+        if month in unfinished:
+            continue
         m = by_month.get(month, {})
         win = int(m.get("Windows") or 0)
         mac = int(m.get("Darwin") or 0)
@@ -331,37 +322,36 @@ def generate_report():
         mac = int(m.get("Darwin") or 0)
         linux = int(m.get("Linux") or 0)
         other = int(m.get("other") or 0)
-        active = str(win + mac) if (win or mac) else "\u2014"
-        colab = str(linux) if linux else "\u2014"
-        other_str = str(other) if other else "\u2014"
+        active = str(win + mac) if (win or mac) else "—"
+        colab = str(linux) if linux else "—"
+        other_str = str(other) if other else "—"
         cm = country_by_month.get(month)
-        countries = str(len(cm["countries"])) if cm else "\u2014"
-        clones = str(clones_monthly[month]) if month in clones_monthly else "\u2014"
+        countries = str(len(cm["countries"])) if cm else "—"
+        clones = str(clones_monthly[month]) if month in clones_monthly else "—"
         version = version_by_month.get(month, "")
         stars_str = str(stars) if (stars is not None and month == all_months[0]) else ""
+        label = month
+        if month in unfinished:
+            day = m["date"]
+            label = f"{month} (to {int(day[8:])} {MONTH_NAMES[int(day[5:7]) - 1]})"
         lines.append(
-            f"| {month} | {active} | {colab} | {other_str} | {countries} | {clones} | {stars_str} | {version} |"
+            f"| {label} | {active} | {colab} | {other_str} | {countries} | {clones} | {stars_str} | {version} |"
         )
 
-    # Top countries — latest month with data + all time
+    # Top countries — latest finished month with data + all time
     if country_totals:
-        # Find latest month with country data
         latest_country_month = None
         for month in all_months:
-            if month in country_by_month:
+            if month in country_by_month and month not in unfinished:
                 latest_country_month = month
                 break
 
         if latest_country_month:
             # Read per-country data for that month
             month_country_totals = defaultdict(int)
-            if COUNTRY_CSV.exists():
-                with open(COUNTRY_CSV, encoding="utf-8") as f:
-                    for r in csv.DictReader(f):
-                        if r["month"] == latest_country_month:
-                            month_country_totals[r["country_code"]] += int(
-                                r["downloads"]
-                            )
+            for r in read_csv(COUNTRY_CSV):
+                if r["month"] == latest_country_month:
+                    month_country_totals[r["country_code"]] += int(r["downloads"])
             if month_country_totals:
                 top_month = sorted(month_country_totals.items(), key=lambda x: -x[1])[
                     :10
@@ -391,14 +381,17 @@ def generate_report():
         "",
         "---",
         "",
-        "**PyPI columns** = pip install downloads from [pypistats.org](https://pypistats.org). "
+        "**PyPI columns** = pip install downloads per calendar month, counted from the public PyPI download logs "
+        "(via [ClickPy](https://clickpy.clickhouse.com), excl. mirrors). "
         "Desktop = Windows + macOS installs. "
         "Colab/Linux = Linux installs (mostly Colab/SEPAL notebooks). "
-        "Other/Unknown = OS not reported (mirrors, bots, dependency resolvers). "
-        "Countries = unique countries downloading (via BigQuery, excl. mirrors).",
+        "Other/Unknown = OS not reported (bots, dependency resolvers, browser downloads). "
+        "Countries = unique countries downloading. "
+        "A month marked “to” a date is still running.",
         "",
-        "**GitHub columns** = data from GitHub Traffic API (14-day rolling window). "
-        "Clones = unique users who cloned the repo. "
+        "**GitHub columns** = data from GitHub Traffic API. "
+        "Clones = unique users who cloned the repo each day, added up over the month "
+        "(someone cloning on two days counts twice). "
         "Stars = current total (snapshot, shown on latest month only).",
         "",
     ]
@@ -408,8 +401,5 @@ def generate_report():
 
 
 if __name__ == "__main__":
-    row = collect()
+    collect()
     generate_report()
-    w, m, t = row["Windows"], row["Darwin"], row["total_all"]
-    c = row["clones_unique"]
-    print(f"PyPI 30d: Active(Win+Mac)={w+m}  Total(all)={t} | Clones 14d unique: {c}")
