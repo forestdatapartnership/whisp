@@ -6,6 +6,10 @@ on:
   schedule:
     - cron: "0 6 * * 1"  # Every Monday at 06:00 UTC
   workflow_dispatch:        # Allow manual trigger from GitHub UI
+    inputs:
+      since_month:
+        description: "Recount PyPI downloads from this month on (YYYY-MM). Empty = last month and this month."
+        required: false
 
 concurrency:
   group: usage-metrics
@@ -24,19 +28,16 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install BigQuery client
-        run: pip install google-cloud-bigquery
-
       - name: Collect metrics
-        # GCP_SA_KEY is a service account JSON key (repo secret) used for BigQuery
-        # country-level download stats. Without it, country data is simply skipped.
-        # PyPI stats work without any secret.
+        # PyPI downloads (by operating system and by country) come from a free public copy
+        # of the PyPI download logs and need no secret.
         # GitHub clones/views come from the traffic API, which the built-in GITHUB_TOKEN
         # cannot read (403). Add a repo secret TRAFFIC_TOKEN (a fine-grained PAT with
-        # Administration: read on this repo) to enable them; otherwise they are skipped.
+        # Administration: read on this repo, or a classic PAT with the repo scope) to enable
+        # them; otherwise they are skipped and the run shows a warning.
         env:
           GITHUB_TOKEN: ${{ secrets.TRAFFIC_TOKEN || secrets.GITHUB_TOKEN }}
-          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+          SINCE_MONTH: ${{ inputs.since_month }}
         run: python .github/usage_metrics/collect_metrics.py
 
       - name: Commit updated files
