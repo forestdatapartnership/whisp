@@ -11,7 +11,7 @@ import json
 import logging
 from pathlib import Path  # Add this import
 
-from openforis_whisp.logger import StdoutLogger, FileLogger
+from openforis_whisp.logger import StdoutLogger, FileLogger, get_whisp_logger
 
 from openforis_whisp.pd_schemas import data_lookup_type
 
@@ -23,6 +23,13 @@ from openforis_whisp.parameters.config_runtime import (
 )
 
 logger = StdoutLogger(__name__)
+
+# Shown when validation drops result columns that have no lookup row (#206). Sent through the whisp
+# logger: concurrent and sequential runs set this module's logger to ERROR (_suppress_verbose_output)
+_LEFT_OUT_MSG = (
+    "Columns left out of the results (not in Whisp's list of output columns): {}. "
+    "If these come from layers you added yourself, list their names in custom_bands to keep them."
+)
 
 
 def validate_dataframe_using_lookups(
@@ -371,7 +378,7 @@ def validate_dataframe_using_lookups_flexible(
         # ========== KEY FIX: Handle custom_bands=None properly ==========
         if custom_bands is None:
             # STRICT MODE: Exclude all custom bands when None
-            logger.info("custom_bands=None: Excluding all custom bands (strict mode)")
+            get_whisp_logger().warning(_LEFT_OUT_MSG.format(extra_columns))
             # Return only the schema columns, no extra columns
             return (
                 validated_schema_part
@@ -430,6 +437,9 @@ def _process_custom_bands(df_extra: pd.DataFrame, custom_bands) -> pd.DataFrame:
             logger.warning(
                 f"None of the specified custom bands {custom_bands} found in DataFrame"
             )
+        left_out = [col for col in df_extra.columns if col not in custom_band_cols]
+        if left_out:
+            get_whisp_logger().warning(_LEFT_OUT_MSG.format(left_out))
         return df_extra[custom_band_cols]
 
     elif isinstance(custom_bands, dict):
