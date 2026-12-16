@@ -116,10 +116,39 @@ The **relevant risk assessment column depends on the commodity** in question:
 
 Each risk column holds one of the values `low`, `high` or `more_info_needed` (shown as "Low", "High" and "More info needed" in the Whisp App).
 
-  **Note:** the specific datasets named in the diagrams below are examples only and may not all be reflected in the current codebase. For the datasets currently used, see the [layers description](https://github.com/forestdatapartnership/whisp/blob/main/layers_description.md).
+  **Note:** the diagrams below are drawn from `decision_tree_recipe()`, so they match the code. Each question names the indicator columns it reads; for the datasets behind each indicator, see the [layers description](https://github.com/forestdatapartnership/whisp/blob/main/layers_description.md).
 
   *The Whisp algorithm for **Perennial Crops** visualized:*
-  ![CoE_Graphic 5](https://github.com/user-attachments/assets/007b5f50-3939-4707-95fa-98be4d56745f)
+  ```mermaid
+  flowchart TD
+      q1["Forest in 2020?<br/>Ind_01_treecover"]
+      q2["Commodity / agriculture in 2020?<br/>Ind_02_commodities"]
+      e2(["Low"])
+      q3["Disturbance before 2020?<br/>Ind_03_disturbance_before_2020"]
+      q4["Disturbance after 2020?<br/>Ind_04_disturbance_after_2020"]
+      e8(["More info needed"])
+      e3(["Low"])
+      q4 -->|yes| e8
+      q4 -->|no| e3
+      q5["Disturbance after 2020?<br/>Ind_04_disturbance_after_2020"]
+      e5(["High"])
+      e4(["More info needed"])
+      q5 -->|yes| e5
+      q5 -->|no| e4
+      q3 -->|yes| q4
+      q3 -->|no| q5
+      q2 -->|yes| e2
+      q2 -->|no| q3
+      e1(["Low"])
+      q1 -->|yes| q2
+      q1 -->|no| e1
+      classDef low fill:#DCEBE2,stroke:#3D8B5F,color:#18211C
+      classDef more fill:#F6E8C8,stroke:#B9831F,color:#18211C
+      classDef high fill:#F4D8D5,stroke:#C2403A,color:#18211C
+      class e2,e3,e1 low
+      class e8,e4 more
+      class e5 high
+  ```
 
   For perennial crops, Whisp assesses a deforestation risk for a plot of land based on the datasets for questions 1–4 on the presence of tree cover, agricultural use, and disturbances before and after 2020. The end-of-2020 date is used as the cutoff for regulatory frameworks such as the EU Deforestation Regulation (EUDR).
 
@@ -134,7 +163,28 @@ Each risk column holds one of the values `low`, `high` or `more_info_needed` (sh
 
 
   *The Whisp algorithm for **Annual Crops** visualized:*
-  ![annual_decision_tree](https://github.com/user-attachments/assets/0148736f-d9a1-4511-a8f8-8b32287483cb)
+  ```mermaid
+  flowchart TD
+      q1["Forest in 2020?<br/>Ind_01_treecover"]
+      q2["Commodity / agriculture in 2020?<br/>Ind_02_commodities"]
+      e2(["Low"])
+      q3["Disturbance after 2020?<br/>Ind_04_disturbance_after_2020"]
+      e4(["High"])
+      e3(["More info needed"])
+      q3 -->|yes| e4
+      q3 -->|no| e3
+      q2 -->|yes| e2
+      q2 -->|no| q3
+      e1(["Low"])
+      q1 -->|yes| q2
+      q1 -->|no| e1
+      classDef low fill:#DCEBE2,stroke:#3D8B5F,color:#18211C
+      classDef more fill:#F6E8C8,stroke:#B9831F,color:#18211C
+      classDef high fill:#F4D8D5,stroke:#C2403A,color:#18211C
+      class e2,e1 low
+      class e3 more
+      class e4 high
+  ```
 
   For annual crops, Whisp applies the same general framework based on tree cover, commodity, and disturbance datasets. However, disturbances before 2020-12-31 are not considered relevant, since annual crops are not typically established under significant canopy cover.
 
@@ -147,7 +197,64 @@ Each risk column holds one of the values `low`, `high` or `more_info_needed` (sh
   - If no such disturbances are detected, the **Whisp output will be "More info needed"**, as the available evidence is insufficient for a definitive classification.
 
   *The Whisp algorithm for **Timber** visualized:*
-  ![timber_graphic](https://github.com/user-attachments/assets/497d4137-d4c3-4e35-a87b-3abc2977f1ce)
+  ```mermaid
+  flowchart TD
+      q1["Forest in 2020?<br/>Ind_01_treecover"]
+      q2["Agriculture after 2020?<br/>Ind_10_agri_after_2020"]
+      q3["Plantation forest in 2020?<br/>Ind_16_plantation_forest_2020"]
+      e23(["More info needed"])
+      e6(["High"])
+      q3 -->|yes| e23
+      q3 -->|no| e6
+      q4["Primary forest in 2020?<br/>Ind_05_primary_2020"]
+      q5["Converted into plantation forest after 2020?<br/>Ind_17_plantation_forest_gain_after_2020"]
+      e12(["High"])
+      q6["Became other land after 2020?<br/>Ind_13_other_land_gain_after_2020"]
+      e16(["Low"])
+      q7["Disturbed after 2020?<br/>Ind_04_disturbance_after_2020"]
+      e21(["More info needed"])
+      e2(["Low"])
+      q7 -->|yes| e21
+      q7 -->|no| e2
+      q6 -->|yes| e16
+      q6 -->|no| q7
+      q5 -->|yes| e12
+      q5 -->|no| q6
+      q8["Naturally regenerating or planted forest in 2020?<br/>Ind_06_nat_reg_forest_2020 or Ind_14_planted_forest_2020"]
+      q9["Converted into plantation forest after 2020?<br/>Ind_17_plantation_forest_gain_after_2020"]
+      e7(["High"])
+      e3(["Low"])
+      q9 -->|yes| e7
+      q9 -->|no| e3
+      q10["Plantation forest in 2020?<br/>Ind_16_plantation_forest_2020"]
+      e4(["Low"])
+      e19(["More info needed"])
+      q10 -->|yes| e4
+      q10 -->|no| e19
+      q8 -->|yes| q9
+      q8 -->|no| q10
+      q4 -->|yes| q5
+      q4 -->|no| q8
+      q2 -->|yes| q3
+      q2 -->|no| q4
+      q11["Other land in 2020?<br/>Ind_12_other_land_2020"]
+      e11(["Low"])
+      q12["Agriculture in 2020?<br/>Ind_02_commodities or Ind_15_cropland_2020"]
+      e1(["Low"])
+      e5(["More info needed"])
+      q12 -->|yes| e1
+      q12 -->|no| e5
+      q11 -->|yes| e11
+      q11 -->|no| q12
+      q1 -->|yes| q2
+      q1 -->|no| q11
+      classDef low fill:#DCEBE2,stroke:#3D8B5F,color:#18211C
+      classDef more fill:#F6E8C8,stroke:#B9831F,color:#18211C
+      classDef high fill:#F4D8D5,stroke:#C2403A,color:#18211C
+      class e16,e2,e3,e4,e11,e1 low
+      class e23,e21,e19,e5 more
+      class e6,e12,e7 high
+  ```
 
   For timber, Whisp also assesses **degradation risk**: primary or naturally regenerating forest converted into plantation forest (tree crops such as oil palm and rubber count as agriculture, not plantation forest). "Forest in 2020" is the same question as for crops (`Ind_01_treecover`); the forest type questions follow on plots it calls forest. Each change after 2020 is measured within one dataset.
 
