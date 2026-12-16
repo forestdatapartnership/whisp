@@ -154,7 +154,7 @@ def test_timber_decision_tree_terminals() -> None:
             **{_IND_12: "yes", _IND_13: "yes"},
         ),
         _timber_row(
-            # still other land is worked out from other land 2020, so "changed" is not reached
+            # other land in 2020 gives low whatever came after 2020
             "nonforest_other_land_without_later_other_land",
             "low",
             "low: other land 2020 (stable)",
@@ -179,33 +179,46 @@ def test_timber_decision_tree_terminals() -> None:
             **{_IND_1: "yes", _IND_10: "yes"},
         ),
         _timber_row(
-            # a plot that is both forest in 2020 (Ind_05) and agriculture in 2020 (Ind_15), cleared for
+            # a plot that is both forest in 2020 (Ind_01) and agriculture in 2020 (Ind_15), cleared for
             # agriculture after 2020, reaches the deforestation high (agriculture in 2020 is asked only in the
             # non-forest half)
             "forest_and_ag2020_overlap_deforestation",
             "high",
             "high: deforestation",
-            **{_IND_5: "yes", _IND_15: "yes", _IND_10: "yes"},
+            **{_IND_1: "yes", _IND_5: "yes", _IND_15: "yes", _IND_10: "yes"},
         ),
-        # plantation-2020 branch: Ind_16 opens the forest gate like the other forest classes, read as it is
+        # plantation-2020 branch, on plots Ind_01_treecover calls forest
         _timber_row(
             "plantation_stable",
             "low",
             "low: plantation forest 2020",
             **{_IND_1: "yes", _IND_16: "yes"},
         ),
+        # a forest type map on its own does not make a plot forest: without Ind_01_treecover the plot is asked
+        # the non-forest questions, whatever the type maps and the changes after 2020 say
         _timber_row(
-            "plantation_only_opens_the_gate",
-            "low",
-            "low: plantation forest 2020",
+            "plantation_type_alone_is_not_forest",
+            "more_info_needed",
+            "more-info: non-forest 2020, unclassified",
             **{_IND_16: "yes"},
         ),
         _timber_row(
-            # agriculture mapped in 2020 too does not hold plantation forest out of the forest half
-            "plantation_with_agriculture_2020_opens_the_gate",
+            "plantation_type_alone_with_agriculture_2020",
             "low",
-            "low: plantation forest 2020",
+            "low: agriculture 2020",
             **{_IND_16: "yes", _IND_2: "yes", _IND_15: "yes"},
+        ),
+        _timber_row(
+            "primary_type_alone_is_not_forest",
+            "more_info_needed",
+            "more-info: non-forest 2020, unclassified",
+            **{_IND_5: "yes", _IND_17: "yes"},
+        ),
+        _timber_row(
+            "regen_type_alone_with_agriculture_after_2020_is_not_high",
+            "more_info_needed",
+            "more-info: non-forest 2020, unclassified",
+            **{_IND_6: "yes", _IND_10: "yes"},
         ),
         _timber_row(
             # other land is not asked on the plantation forest branch: low either way
@@ -214,12 +227,63 @@ def test_timber_decision_tree_terminals() -> None:
             "low: plantation forest 2020",
             **{_IND_1: "yes", _IND_16: "yes", _IND_13: "yes"},
         ),
-        # primary-2020 branch (checked BEFORE regen; plantation-2025 GAIN checked FIRST)
+        # harvest is not farming: on plantation forest in 2020, agriculture after 2020 is more info (a harvested
+        # stand can look like pasture or cropland on the maps); elsewhere it is high
+        _timber_row(
+            "plantation_agriculture_after_2020",
+            "more_info_needed",
+            "more-info: plantation forest 2020, agriculture after 2020 (possible timber harvest)",
+            **{_IND_1: "yes", _IND_16: "yes", _IND_10: "yes"},
+        ),
+        _timber_row(
+            # the question looks at plantation forest wherever it is mapped, so a plot also mapped as primary
+            # is more info too (not high, and never low)
+            "primary_and_plantation_agriculture_after_2020",
+            "more_info_needed",
+            "more-info: plantation forest 2020, agriculture after 2020 (possible timber harvest)",
+            **{_IND_1: "yes", _IND_5: "yes", _IND_16: "yes", _IND_10: "yes"},
+        ),
+        _timber_row(
+            # the common overlap: a planted forest map and a plantation forest map on the same plot
+            "planted_and_plantation_agriculture_after_2020",
+            "more_info_needed",
+            "more-info: plantation forest 2020, agriculture after 2020 (possible timber harvest)",
+            **{_IND_1: "yes", _IND_14: "yes", _IND_16: "yes", _IND_10: "yes"},
+        ),
+        _timber_row(
+            # known gap: without the agriculture signal this plot is high (regenerating -> plantation
+            # forest); pinned so that closing the gap shows up here
+            "plantation_gain_and_agriculture_after_2020",
+            "more_info_needed",
+            "more-info: plantation forest 2020, agriculture after 2020 (possible timber harvest)",
+            **{
+                _IND_1: "yes",
+                _IND_6: "yes",
+                _IND_16: "yes",
+                _IND_17: "yes",
+                _IND_10: "yes",
+            },
+        ),
+        _timber_row(
+            # planted forest is not plantation forest: high, like naturally regenerating forest
+            "planted_agriculture_after_2020",
+            "high",
+            "high: deforestation",
+            **{_IND_1: "yes", _IND_14: "yes", _IND_10: "yes"},
+        ),
+        _timber_row(
+            # no plantation forest mapped: high, as before
+            "regen_agriculture_after_2020",
+            "high",
+            "high: deforestation",
+            **{_IND_1: "yes", _IND_6: "yes", _IND_10: "yes"},
+        ),
+        # primary-2020 branch (checked BEFORE regen; plantation forest gain checked FIRST)
         _timber_row(
             "primary_to_plantation",
             "high",
             "high: primary -> plantation forest (degradation)",
-            **{_IND_5: "yes", _IND_17: "yes"},
+            **{_IND_1: "yes", _IND_5: "yes", _IND_17: "yes"},
         ),
         # on the primary leg, disturbance after 2020 (Ind_04) gives more info: disturbance alone is not an end
         # state, but a disturbed plot must not read still primary (low); high still needs agriculture or a
@@ -228,7 +292,7 @@ def test_timber_decision_tree_terminals() -> None:
             "primary_disturbed",
             "more_info_needed",
             "more-info: primary 2020, disturbed after 2020",
-            **{_IND_5: "yes", _IND_4: "yes"},
+            **{_IND_1: "yes", _IND_5: "yes", _IND_4: "yes"},
         ),
         _timber_row(
             # became other land is asked before disturbance: a disturbance explained by a new mine or
@@ -236,63 +300,63 @@ def test_timber_decision_tree_terminals() -> None:
             "primary_disturbed_then_other_land",
             "low",
             "low: primary 2020 -> other land",
-            **{_IND_5: "yes", _IND_4: "yes", _IND_13: "yes"},
+            **{_IND_1: "yes", _IND_5: "yes", _IND_4: "yes", _IND_13: "yes"},
         ),
         _timber_row(
             # the order inside the leg: a plantation gain is still read as degradation first
             "primary_disturbed_and_new_plantation",
             "high",
             "high: primary -> plantation forest (degradation)",
-            **{_IND_5: "yes", _IND_4: "yes", _IND_17: "yes"},
+            **{_IND_1: "yes", _IND_5: "yes", _IND_4: "yes", _IND_17: "yes"},
         ),
         _timber_row(
             # agriculture after 2020 is asked before the forest classes, so this stays deforestation
             "primary_disturbed_and_agriculture",
             "high",
             "high: deforestation",
-            **{_IND_5: "yes", _IND_4: "yes", _IND_10: "yes"},
+            **{_IND_1: "yes", _IND_5: "yes", _IND_4: "yes", _IND_10: "yes"},
         ),
         _timber_row(
             # no gain and no disturbance: still primary (a change to regrowth or planted forest is not mapped)
             "primary_no_change",
             "low",
             "low: still primary",
-            **{_IND_5: "yes"},
+            **{_IND_1: "yes", _IND_5: "yes"},
         ),
         _timber_row(
             # became other land on the primary leg: low (outside the EUDR, as one example)
             "primary_to_other_land",
             "low",
             "low: primary 2020 -> other land",
-            **{_IND_5: "yes", _IND_13: "yes"},
+            **{_IND_1: "yes", _IND_5: "yes", _IND_13: "yes"},
         ),
         _timber_row(
             # Ind_09_treecover_after_2020 stays out of the primary branch: canopy alone changes nothing
             "primary_canopy_only",
             "low",
             "low: still primary",
-            **{_IND_5: "yes", _IND_9: "yes"},
+            **{_IND_1: "yes", _IND_5: "yes", _IND_9: "yes"},
         ),
-        # regen-2020 branch (plantation-2025 GAIN checked FIRST)
+        # regen-2020 branch (plantation forest gain checked FIRST)
         _timber_row(
             "regen_to_plantation",
             "high",
             "high: regenerating -> plantation forest (degradation)",
-            **{_IND_6: "yes", _IND_17: "yes"},
+            **{_IND_1: "yes", _IND_6: "yes", _IND_17: "yes"},
         ),
         _timber_row(
             # no plantation forest gain -> low
             "regen_stayed_forest",
             "low",
             "low: regen or planted forest 2020",
-            **{_IND_6: "yes"},
+            **{_IND_1: "yes", _IND_6: "yes"},
         ),
         _timber_row(
             # other land is not asked on the regenerating branch: low either way
             "regen_to_other_land",
             "low",
             "low: regen or planted forest 2020",
-            **{_IND_6: "yes", _IND_13: "yes"},
+            **{_IND_1: "yes", _IND_6: "yes", _IND_13: "yes"},
         ),
         _timber_row(
             # disturbance is not asked on the regenerating branch: harvest and regrowth, or replanting, are
@@ -300,9 +364,9 @@ def test_timber_decision_tree_terminals() -> None:
             "regen_disturbed",
             "low",
             "low: regen or planted forest 2020",
-            **{_IND_6: "yes", _IND_4: "yes"},
+            **{_IND_1: "yes", _IND_6: "yes", _IND_4: "yes"},
         ),
-        # forest-gate plot with no recognised class or change -> more info
+        # forest plot with no recognised class or change -> more info
         _timber_row(
             "forest_unclassified",  # treecover 2020 only, no class, no change
             "more_info_needed",
@@ -399,12 +463,13 @@ _EUDR_TABLE = {
     "agriculture": "ooooooo",
     "other land": "ooooooo",
 }
-# each 2020 state as datasets on a synthetic 10 ha plot (there is no other wooded land map yet)
+# each 2020 state as datasets on a synthetic 10 ha plot (there is no other wooded land map yet); a forest state
+# is a forest map (Ind_01_treecover) plus its forest type map
 _EUDR_STATE_2020 = {
-    "primary": {"ForTy_v2_primary_2020": 8.0},
-    "naturally regenerating": {"ForTy_v2_nat_reg_2020": 8.0},
-    "planted": {"ForTy_v2_planted_2020": 8.0},
-    "plantation": {"ForTy_v2_plantation_2020": 8.0},
+    "primary": {"EUFO_2020": 8.0, "ForTy_v2_primary_2020": 8.0},
+    "naturally regenerating": {"EUFO_2020": 8.0, "ForTy_v2_nat_reg_2020": 8.0},
+    "planted": {"EUFO_2020": 8.0, "ForTy_v2_planted_2020": 8.0},
+    "plantation": {"EUFO_2020": 8.0, "ForTy_v2_plantation_2020": 8.0},
     "other wooded land": {},
     "agriculture": {"GLAD_cropland_2020": 8.0},
     "other land": {"ESRI_other_land_2020": 8.0},
@@ -424,6 +489,9 @@ _EUDR_CHANGE = {
 }
 # cells where the timber decision tree gives another outcome, on purpose or until the data exist
 _EUDR_DIFFERENCES = {
+    # a harvested stand can look like farmland on the maps, so agriculture after 2020 on plantation forest asks
+    # for a closer look
+    ("plantation", "agriculture"): "more_info_needed",
     # disturbed primary forest asks for a closer look
     ("primary", "naturally regenerating"): "more_info_needed",
     ("primary", "other land"): "more_info_needed",
@@ -460,19 +528,24 @@ def test_timber_decision_tree_against_the_eudr_transition_table() -> None:
 def test_timber_outcome_keeps_each_row_when_index_labels_repeat() -> None:
     # results joined together can share index labels; each plot must keep its own outcome
     cases = [
-        ({"ForTy_v2_primary_2020": 8.0}, "low"),
+        ({"EUFO_2020": 8.0, "ForTy_v2_primary_2020": 8.0}, "low"),
         (
-            {"ForTy_v2_primary_2020": 8.0, "GFC_loss_after_2020": 2.0},
+            {
+                "EUFO_2020": 8.0,
+                "ForTy_v2_primary_2020": 8.0,
+                "GFC_loss_after_2020": 2.0,
+            },
             "more_info_needed",
         ),
         (
             {
+                "EUFO_2020": 8.0,
                 "ForTy_v2_nat_reg_2020": 8.0,
                 "ForTy_v2_plantation_forest_gain_after_2020": 3.0,
             },
             "high",
         ),
-        ({"ForTy_v2_nat_reg_2020": 8.0}, "low"),
+        ({"EUFO_2020": 8.0, "ForTy_v2_nat_reg_2020": 8.0}, "low"),
     ]
     df = pd.DataFrame([_synthetic_plot(**ha) for ha, _ in cases], index=[0, 0, 1, 1])
     out = whisp_risk(df)
@@ -573,6 +646,67 @@ def test_recipe_ids_unique_and_columns_described():
         assert len(ids) == len(set(ids)), f"{name}: an id is used twice"
         for col in _recipe_columns(tree["tree"]):
             assert name in recipe["indicators"][col]["read_by"], (name, col)
+
+
+# Each timber question in decision_tree_recipe(): its id, the columns it reads, and where yes and no lead.
+# Apps may key on these ids, so a change here is a breaking change for them: say so in the release notes.
+_TIMBER_RECIPE_QUESTIONS = {
+    "forest_2020": (["Ind_01_treecover"], "agri_after_2020", "other_land_2020"),
+    "agri_after_2020": (
+        ["Ind_10_agri_after_2020"],
+        "plantation_2020_harvest",
+        "primary_2020",
+    ),
+    "plantation_2020_harvest": (["Ind_16_plantation_forest_2020"], "end_23", "end_6"),
+    "primary_2020": (
+        ["Ind_05_primary_2020"],
+        "plantation_forest_gain_after_2020",
+        "regen_planted_2020",
+    ),
+    "plantation_forest_gain_after_2020": (
+        ["Ind_17_plantation_forest_gain_after_2020"],
+        "end_12",
+        "other_land_gain_after_2020",
+    ),
+    "other_land_gain_after_2020": (
+        ["Ind_13_other_land_gain_after_2020"],
+        "end_16",
+        "disturbed_after_2020",
+    ),
+    "disturbed_after_2020": (["Ind_04_disturbance_after_2020"], "end_21", "end_2"),
+    "regen_planted_2020": (
+        ["Ind_06_nat_reg_forest_2020", "Ind_14_planted_forest_2020"],
+        "plantation_forest_gain_after_2020_2",
+        "plantation_2020",
+    ),
+    "plantation_forest_gain_after_2020_2": (
+        ["Ind_17_plantation_forest_gain_after_2020"],
+        "end_7",
+        "end_3",
+    ),
+    "plantation_2020": (["Ind_16_plantation_forest_2020"], "end_4", "end_19"),
+    "other_land_2020": (["Ind_12_other_land_2020"], "end_11", "agriculture_2020"),
+    "agriculture_2020": (
+        ["Ind_02_commodities", "Ind_15_cropland_2020"],
+        "end_1",
+        "end_5",
+    ),
+}
+
+
+def _recipe_questions(node):
+    if "question" not in node:
+        return {}
+    out = {node["id"]: (node["columns"], node["yes"]["id"], node["no"]["id"])}
+    out.update(_recipe_questions(node["yes"]))
+    out.update(_recipe_questions(node["no"]))
+    return out
+
+
+def test_timber_recipe_question_ids_are_pinned():
+    recipe = json.loads(json.dumps(decision_tree_recipe()))
+    tree = recipe["decision_trees"]["timber"]["tree"]
+    assert _recipe_questions(tree) == _TIMBER_RECIPE_QUESTIONS
 
 
 def test_recipe_rebuilds_every_outcome():

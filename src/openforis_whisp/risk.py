@@ -300,6 +300,9 @@ def whisp_risk(
                 }
             }
             If None, custom bands won't be included in risk calculations.
+            For timber, a forest type band ('theme_timber') is asked only on plots that Ind_01_treecover calls
+            forest. A band that should itself make a plot forest needs 'theme': 'treecover' with
+            'use_for_risk_pcrop': 1 as well.
         drop_unused_columns (bool, optional): If True, removes dataset columns not used in risk calculations,
             keeping only context/metadata columns, datasets used in indicators, indicator columns,
             and final risk columns. Defaults to False (backward compatible).
@@ -307,9 +310,10 @@ def whisp_risk(
         Ind_07_planted_plantations_2020, Ind_08_planted_plantations_after_2020,
         Ind_09_treecover_after_2020 and Ind_11_logging_concession_before_2020 are kept in the output for
         existing users; no decision tree reads them (their thresholds, input columns and names can still be set as before).
-        The 2020 forest type indicators (5, 6, 14 and 16) keep 10%, like tree cover in the crop decision trees: they
-        also open the timber decision tree's forest gate, which stays sensitive so that any forest is checked for
-        changes after 2020, and a yes leads to a low outcome only when no change after 2020 is found.
+        The 2020 forest type indicators (5, 6, 14 and 16) keep 10%, like Ind_01_treecover: they are asked only on
+        plots that Ind_01_treecover calls forest, and a yes leads to a low outcome only when no change after 2020
+        is found. Ind_16_plantation_forest_2020 has one more use: where agriculture after 2020 is found, a yes
+        gives more info instead of high (it may be a harvest), never low.
 
     Returns:
         pd.DataFrame: DataFrame with added risk columns.
@@ -341,7 +345,7 @@ def whisp_risk(
 
     # Get indicator columns (now includes custom bands)
     if ind_1_input_columns is None:
-        # also the tree cover part of the timber forest gate, so its rows carry use_for_risk_timber=1 too
+        # also the "Forest in 2020?" question of the timber decision tree, so its rows carry use_for_risk_timber=1 too
         ind_1_input_columns = get_cols_ind_01_treecover(filtered_lookup_gee_datasets_df)
     if ind_2_input_columns is None:
         # Union of pcrop + acrop commodity datasets. The two LUT columns are currently held
@@ -666,15 +670,8 @@ TIMBER_ROOT_TREE = {
     "q": "forest_2020",
     "no": {  # non-forest half: no forest in 2020, so nothing to deforest/degrade
         "q": "other_land_2020",
-        "yes": {
-            # still other land is worked out: for land that was not forest in 2020 nothing after 2020
-            # matters, so it is yes wherever other land 2020 is (its "no" is not reached)
-            "q": "other_land_still_2025",
-            "yes": _timber_leaf("low", "low: other land 2020 (stable)"),
-            "no": _timber_leaf(
-                "more_info_needed", "more-info: other land 2020 changed"
-            ),
-        },
+        # other land in 2020 gives low: for land that was not forest in 2020 nothing after 2020 matters
+        "yes": _timber_leaf("low", "low: other land 2020 (stable)"),
         "no": {
             "q": "agriculture_2020",
             "yes": _timber_leaf("low", "low: agriculture 2020"),
@@ -684,15 +681,36 @@ TIMBER_ROOT_TREE = {
         },
     },
     "yes": {  # forest half: was forest in 2020
-        "q": "agriculture_2025",
-        "yes": _timber_leaf("high", "high: deforestation"),
+        "q": "agri_after_2020",
+        # Harvest is not farming. On the maps a harvested stand of plantation forest can read as pasture or
+        # cropland, as the ground is bare or grassy until the replanted trees close canopy. So agriculture
+        # after 2020 gives high, except on plantation forest in 2020: there it is more info, not high (it may
+        # be a harvest) and not low (it may be a real conversion). Planted forest is not asked here: the maps
+        # do not tell it from naturally regenerating forest reliably, so the two stay together, as on the
+        # forest type questions below.
+        # The question counts plantation forest wherever it is mapped on the plot, also next to another
+        # forest type (such plots are mostly planted forest in practice), and the answer is never low.
+        # Known gap: a plot with plantation forest in 2020 where forest was also converted into plantation
+        # forest (Ind_17_plantation_forest_gain_after_2020) is more info here, while without the agriculture
+        # signal it is high on the legs below; closing it would take one more question, and it is rare.
+        "yes": {
+            # same question as the plantation forest leg below, under its own name so that leg keeps its
+            # released id (plantation_2020) in decision_tree_recipe()
+            "q": "plantation_2020_harvest",
+            "yes": _timber_leaf(
+                "more_info_needed",
+                "more-info: plantation forest 2020, agriculture after 2020 (possible timber harvest)",
+            ),
+            "no": _timber_leaf("high", "high: deforestation"),
+        },
         "no": {
-            # forest types in order: primary, then naturally regenerating or planted, then plantation
-            # forest, so a plot mapped as two takes the first, and a plantation forest map that also
-            # covers primary or naturally regenerating forest cannot hide its conversion
+            # no agriculture after 2020: forest types in order, primary, then naturally regenerating or
+            # planted, then plantation forest, so a plot mapped as two takes the first, and a plantation
+            # forest map that also covers primary or naturally regenerating forest cannot hide a conversion
+            # into plantation forest
             "q": "primary_2020",
             "yes": {
-                "q": "plantation_2025",  # Ind_17 gain = degradation, checked FIRST
+                "q": "plantation_forest_gain_after_2020",  # Ind_17 gain = degradation, checked FIRST
                 "yes": _timber_leaf(
                     "high", "high: primary -> plantation forest (degradation)"
                 ),
@@ -701,7 +719,7 @@ TIMBER_ROOT_TREE = {
                 # example. Regrowth is NOT asked: it cannot be told from planted forest, and primary -> planted
                 # forest is degradation.
                 "no": {
-                    "q": "other_land_2025",
+                    "q": "other_land_gain_after_2020",
                     "yes": _timber_leaf("low", "low: primary 2020 -> other land"),
                     # Then disturbance after 2020 (Ind_04) -> more info. Disturbance alone is not an end
                     # state (in the EUDR transition table, as one example, primary forest that is logged or
@@ -724,7 +742,7 @@ TIMBER_ROOT_TREE = {
             "no": {
                 "q": "regen_planted_2020",  # before plantation forest, for the same reason
                 "yes": {
-                    "q": "plantation_2025",  # Ind_17 gain = degradation, checked FIRST
+                    "q": "plantation_forest_gain_after_2020",  # Ind_17 gain = degradation, checked FIRST
                     "yes": _timber_leaf(
                         "high", "high: regenerating -> plantation forest (degradation)"
                     ),
@@ -805,7 +823,7 @@ ACROP_ROOT_TREE = {
 }
 
 _CROP_LABELS = {
-    "treecover_2020": "Tree cover in 2020?",
+    "treecover_2020": "Forest in 2020?",
     "commodities_2020": "Commodity / agriculture in 2020?",
     "disturbance_before_2020": "Disturbance before 2020?",
     "disturbance_after_2020": "Disturbance after 2020?",
@@ -853,38 +871,33 @@ DECISION_TREES = {
         "tree": TIMBER_ROOT_TREE,
         "labels": {
             "forest_2020": "Forest in 2020?",
-            "agriculture_2025": "Agriculture after 2020?",
+            "agri_after_2020": "Agriculture after 2020?",
             "primary_2020": "Primary forest in 2020?",
-            "plantation_2025": "Converted into plantation forest after 2020?",
-            "other_land_2025": "Became other land after 2020?",
+            "plantation_forest_gain_after_2020": "Converted into plantation forest after 2020?",
+            "other_land_gain_after_2020": "Became other land after 2020?",
             "disturbed_after_2020": "Disturbed after 2020?",
             "regen_planted_2020": "Naturally regenerating or planted forest in 2020?",
             "plantation_2020": "Plantation forest in 2020?",
+            "plantation_2020_harvest": "Plantation forest in 2020?",
             "other_land_2020": "Other land in 2020?",
-            "other_land_still_2025": "Still other land?",
             "agriculture_2020": "Agriculture in 2020?",
         },
         "columns": {
-            "forest_2020": [
-                "Ind_01_treecover",
-                "Ind_05_primary_2020",
-                "Ind_06_nat_reg_forest_2020",
-                "Ind_14_planted_forest_2020",
-                "Ind_16_plantation_forest_2020",
-            ],
-            "agriculture_2025": ["Ind_10_agri_after_2020"],
+            "forest_2020": ["Ind_01_treecover"],
+            "agri_after_2020": ["Ind_10_agri_after_2020"],
             "primary_2020": ["Ind_05_primary_2020"],
-            "plantation_2025": ["Ind_17_plantation_forest_gain_after_2020"],
-            "other_land_2025": ["Ind_13_other_land_gain_after_2020"],
+            "plantation_forest_gain_after_2020": [
+                "Ind_17_plantation_forest_gain_after_2020"
+            ],
+            "other_land_gain_after_2020": ["Ind_13_other_land_gain_after_2020"],
             "disturbed_after_2020": ["Ind_04_disturbance_after_2020"],
             "regen_planted_2020": [
                 "Ind_06_nat_reg_forest_2020",
                 "Ind_14_planted_forest_2020",
             ],
             "plantation_2020": ["Ind_16_plantation_forest_2020"],
+            "plantation_2020_harvest": ["Ind_16_plantation_forest_2020"],
             "other_land_2020": ["Ind_12_other_land_2020"],
-            # nothing after 2020 matters on the non-forest side, so this asks other land 2020 again (always yes)
-            "other_land_still_2025": ["Ind_12_other_land_2020"],
             "agriculture_2020": ["Ind_02_commodities", "Ind_15_cropland_2020"],
         },
         "codes": {
@@ -897,12 +910,12 @@ DECISION_TREES = {
             "high: regenerating -> plantation forest (degradation)": 7,
             "low: other land 2020 (stable)": 11,
             "high: primary -> plantation forest (degradation)": 12,
-            "more-info: other land 2020 changed": 13,
             "low: primary 2020 -> other land": 16,
             "more-info: forest 2020, unclassified": 19,
             "more-info: primary 2020, disturbed after 2020": 21,
+            "more-info: plantation forest 2020, agriculture after 2020 (possible timber harvest)": 23,
         },
-        "retired_codes": [8, 9, 10, 14, 15, 17, 18, 20, 22],
+        "retired_codes": [8, 9, 10, 13, 14, 15, 17, 18, 20, 22],
     },
 }
 
@@ -943,14 +956,17 @@ def add_risk_timber_col(
     the class that marks degradation.
 
     The questions, in order:
-    - Forest in 2020? Ind_01_treecover, Ind_05_primary_2020, Ind_06_nat_reg_forest_2020,
-      Ind_14_planted_forest_2020 or Ind_16_plantation_forest_2020, each an indicator read as it is.
-    - Not forest in 2020: other land 2020 (Ind_12_other_land_2020) gives low (still other land is worked
-      out, as nothing after 2020 matters for land that was not forest in 2020); otherwise agriculture
+    - Forest in 2020? Ind_01_treecover, the same question as in the crop decision trees. A forest type map on
+      its own does not make a plot forest: the forest types are asked on plots this calls forest.
+    - Not forest in 2020: other land 2020 (Ind_12_other_land_2020) gives low (nothing after 2020 matters
+      for land that was not forest in 2020); otherwise agriculture
       2020 (Ind_02_commodities or Ind_15_cropland_2020) gives low, else more info.
-    - Forest in 2020: agriculture after 2020 (Ind_10_agri_after_2020) gives high (deforestation). Then by
-      2020 class, primary first, then regenerating or planted, then plantation forest, so a plot mapped as two
-      classes takes the first:
+    - Forest in 2020 and agriculture after 2020 (Ind_10_agri_after_2020): high (deforestation), except where
+      plantation forest in 2020 (Ind_16_plantation_forest_2020) is mapped on the plot, also next to another
+      forest type. There it gives more info: plantation forest is clear-cut and replanted as normal
+      practice, and the maps can read the bare ground as farmland until the new trees grow.
+    - Forest in 2020 and no agriculture after 2020: by 2020 class, primary first, then regenerating or
+      planted, then plantation forest, so a plot mapped as two classes takes the first:
       - primary: plantation forest gain (Ind_17_plantation_forest_gain_after_2020) high; became other land
         (Ind_13_other_land_gain_after_2020) low; disturbed after 2020 (Ind_04_disturbance_after_2020) more
         info; else low (still primary);
@@ -982,26 +998,21 @@ def add_risk_timber_col(
             row[ind_6_name] == high_name or row[ind_14_name] == high_name
         )
         plantation_2020 = row[ind_16_name] == high_name
-        treecover_2020 = row[ind_1_name] == high_name
-        # "Forest in 2020?" gate: tree cover (Ind_01, shared with the crop decision trees) OR a 2020 forest
-        # type (primary, regenerating, planted or plantation forest), so any forest evidence sends the plot to
-        # the forest half, where its deforestation and degradation are checked. Each is an indicator read as it
-        # is, so anyone can rebuild the gate from the output columns.
-        forest_2020 = (
-            treecover_2020 or primary_2020 or regen_planted_2020 or plantation_2020
-        )
+        # "Forest in 2020?": Ind_01_treecover, the same question as in the crop decision trees, so a plot is
+        # forest for every commodity or for none. The forest types below are asked on plots it calls forest.
+        forest_2020 = row[ind_1_name] == high_name
 
         yes_locals = {
             "forest_2020": forest_2020,
             "other_land_2020": row[ind_12_name] == high_name,
             # became other land after 2020 (Ind_13, a gain), asked on the forest side
-            "other_land_2025": row[ind_13_name] == high_name,
-            # still other land on the non-forest side: worked out from other land 2020 (see the decision tree)
-            "other_land_still_2025": row[ind_12_name] == high_name,
+            "other_land_gain_after_2020": row[ind_13_name] == high_name,
             "agriculture_2020": (row[ind_2_name] == high_name)
             or (row[ind_15_name] == high_name),
-            "agriculture_2025": row[ind_10_name] == high_name,
+            "agri_after_2020": row[ind_10_name] == high_name,
             "plantation_2020": plantation_2020,
+            # the same answer, asked after agriculture after 2020 (it may be a harvest)
+            "plantation_2020_harvest": plantation_2020,
             "primary_2020": primary_2020,
             # Ind_04 asked directly on the primary leg: disturbed primary -> more-info.
             "disturbed_after_2020": row[ind_4_name] == high_name,
@@ -1012,7 +1023,7 @@ def add_risk_timber_col(
             "regen_planted_2020": regen_planted_2020,
             # Ind_17 gain (new plantation forest) = degradation -> high, asked first on the primary and
             # regen legs
-            "plantation_2025": row[ind_17_name] == high_name,
+            "plantation_forest_gain_after_2020": row[ind_17_name] == high_name,
         }
         risk_timber, pathway = _eval_timber_tree(yes_locals)
         risks.append(risk_timber)
@@ -1453,9 +1464,7 @@ def decision_tree_recipe(lookup_df=None) -> dict:
     For each decision tree: its output columns, then the questions from the first one down. Each question
     lists the indicator columns it reads (it is "yes" when any of them is "yes", the "combine" rule) and what
     its yes and no lead to: the next question or an end point. An end point gives the risk value, the pathway
-    label and a code that is never reused (retired codes are listed). In the
-    timber decision tree, "Still other land?" asks Ind_12_other_land_2020 again, so it is always yes and
-    its no end point (code 13) is not reached for now.
+    label and a code that is never reused (retired codes are listed).
 
     For each indicator: its default threshold (percent of the plot) and the datasets that feed it, with the
     ISO2 code of national datasets (these count only when their country is in national_codes).
