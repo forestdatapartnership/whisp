@@ -59,6 +59,12 @@ jobs:
           NEXT: ${{ github.event.inputs.next-version || 'prerelease' }}
         run: poetry version --dry-run "$NEXT"
 
+      - name: Check the README will show on PyPI
+        # PyPI draws no Mermaid and follows no relative image links, and its page is fixed once published.
+        # Fails on a match (the lines are printed) and also if grep itself fails.
+        run: |
+          grep -nP '```mermaid|!\[[^\]]*\]\((?!https?://)|<img[^>]*src="(?!https?://)' README.md && exit 1 || [ $? -eq 1 ]
+
       - name: Build wheel and sdist
         run: poetry build
 
@@ -138,3 +144,18 @@ jobs:
           git add pyproject.toml CHANGELOG.md
           git commit -m "Bump version to $NEW; add ${{ steps.vars.outputs.tag }} to CHANGELOG.md [skip ci]"
           git push origin HEAD:main
+
+      - name: Release branch with pinned notebooks
+        # Last and allowed to fail: the release is already published, tagged and main is bumped,
+        # so a problem here cannot affect it. The same steps by hand are in RELEASING.md
+        continue-on-error: true
+        env:
+          TAG: ${{ steps.vars.outputs.tag }}
+          VERSION: ${{ steps.vars.outputs.version }}
+        run: |
+          git checkout -b "release/$TAG" "$TAG"
+          # On a release branch the notebooks install that release, and the Colab badge opens this branch
+          sed -i -E "s/pip install( --pre)?( --upgrade)? openforis-whisp/pip install openforis-whisp==$VERSION/" notebooks/*.ipynb
+          sed -i "s#/blob/main/notebooks/#/blob/release/$TAG/notebooks/#g" notebooks/*.ipynb
+          git diff --quiet || git commit -am "Pin the notebooks to $TAG"
+          git push origin "release/$TAG"
