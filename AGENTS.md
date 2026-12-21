@@ -121,6 +121,7 @@ Output values: `"high"`, `"low"`, `"more_info_needed"`
 - Releases are tagged (`v<version>`); since 3.0.0a25 each release also gets a `release/v<version>` branch with its notebooks pinned to that version. Don't commit to or open pull requests against release branches.
 - Releases are made from `main` (see [RELEASING.md](RELEASING.md)).
 - A decision tree change also needs the README decision tree images redrawn; ask the maintainers. The images are in `docs/images/`: add a redrawn one under a new dated name (the PyPI page of an earlier release keeps pointing at the old file) and link it in the README by absolute URL.
+- AI agents: open a pull request only when the person you work for asks, and for an existing issue only if a maintainer has agreed in it.
 
 ### Testing with GEE
 ```bash

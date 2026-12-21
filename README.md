@@ -238,6 +238,7 @@ To add your own data directly you will need some coding experience as well as fa
 
 Contributions are welcome!
 - Fork the repo and open pull requests against `main`; release branches stay as released.
+- For anything beyond a small fix (a typo, a broken link, a clear bug), consider opening an issue first. A short exchange can save time on both sides, even with AI.
 - For adding new datasets to the codebase and for project-specific coding standards see [AGENTS.md](AGENTS.md)
 
 ### Developer setup <a name="whisp_dev_setup"></a>
