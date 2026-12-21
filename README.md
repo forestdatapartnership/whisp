@@ -276,5 +276,3 @@ Users can report violations of this Code of Conduct confidentially by contacting
 ## Feedback <a name="whisp_feedback"></a>
 - For issues or feature requests [open a GitHub issue](https://github.com/forestdatapartnership/whisp/issues).
 - For general questions, feedback or support, see the [Whisp FAQs](https://www.openforis.org/whisp-faqs/), ask on the [Open Foris forum](https://openforis.support/tags/whisp/) or email [open-foris@fao.org](mailto:open-foris@fao.org).
-
-We welcome all feedback and contributions!
