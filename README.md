@@ -129,8 +129,6 @@ Each risk column holds one of the values `low`, `high` or `more_info_needed` (sh
   *The decision tree for **Perennial Crops**:*
   [![Perennial crop decision tree](https://raw.githubusercontent.com/forestdatapartnership/whisp/main/docs/images/decision_tree_perennial_crops_2026_12_17.png)](https://raw.githubusercontent.com/forestdatapartnership/whisp/main/docs/images/decision_tree_perennial_crops_2026_12_17.png)
 
-  *Changed in 3.0.0a26: forest in 2020 with no commodity mapped and a disturbance both before and after 2020 now gives "More info needed" (it gave "Low").*
-
   For perennial crops, Whisp assesses a deforestation risk for a plot of land based on the datasets for questions 1–4 on the presence of tree cover, agricultural use, and disturbances before and after 2020. The end-of-2020 date is used as the cutoff for regulatory frameworks such as the EU Deforestation Regulation (EUDR).
 
   If no tree cover dataset indicates any tree cover for a plot by the end of 2020, **Whisp will categorize the deforestation risk as low.**
@@ -159,8 +157,6 @@ Each risk column holds one of the values `low`, `high` or `more_info_needed` (sh
   *The decision tree for **Timber** (click the image for full size):*
   [![Timber decision tree](https://raw.githubusercontent.com/forestdatapartnership/whisp/main/docs/images/decision_tree_timber_2026_12_17.png)](https://raw.githubusercontent.com/forestdatapartnership/whisp/main/docs/images/decision_tree_timber_2026_12_17.png)
 
-  *Changed in 3.0.0a26: agriculture after 2020 on plantation forest in 2020 now gives "More info needed" (it gave "High"), and forest in 2020 is decided by `Ind_01_treecover` alone, as for crops (a forest type map on its own no longer counts).*
-
   For timber, Whisp also assesses **degradation risk**: primary or naturally regenerating forest converted into plantation forest (tree crops such as oil palm and rubber count as agriculture, not plantation forest). The first question, "Tree cover in 2020?", is the same as for crops (`Ind_01_treecover`); only plots where it says yes (the forest maps show forest in 2020) get the forest type questions. Each change after 2020 is measured within one dataset.
 
   - Not forest in 2020: other land or agriculture in 2020 gives **low**; otherwise **more info needed**.
@@ -173,7 +169,7 @@ Each risk column holds one of the values `low`, `high` or `more_info_needed` (sh
 
   The decision trees are defined in [risk.py](https://github.com/forestdatapartnership/whisp/blob/main/src/openforis_whisp/risk.py) (`DECISION_TREES`; the timber one is `TIMBER_ROOT_TREE`). `openforis_whisp.decision_tree_recipe()` returns each one as data (the questions, the columns each uses, the end points, and each indicator's default threshold and datasets), for anyone rebuilding or displaying a decision tree.
 
-  The decision trees will change over time as data and methods improve (as the timber one has since 3.0.0a24). Indicator and risk columns may change too: new columns are added alongside the old ones, which are kept for a while and flagged as deprecated in the release notes before they are removed.
+  The decision trees will change over time as data and methods improve; the [release notes](https://github.com/forestdatapartnership/whisp/releases) list what changed in each version. Indicator and risk columns may change too: new columns are added alongside the old ones, which are kept for a while and flagged as deprecated in the release notes before they are removed.
 
 
 
