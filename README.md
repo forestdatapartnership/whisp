@@ -144,15 +144,7 @@ Each risk column holds one of the values `low`, `high` or `more_info_needed` (sh
   *The decision tree for **Annual Crops**:*
   [![Annual crop decision tree](https://raw.githubusercontent.com/forestdatapartnership/whisp/main/docs/images/decision_tree_annual_crops_2026_12_21.png)](https://raw.githubusercontent.com/forestdatapartnership/whisp/main/docs/images/decision_tree_annual_crops_2026_12_21.png)
 
-  For annual crops, Whisp applies the same general framework based on tree cover, commodity, and disturbance datasets. However, disturbances before 2020-12-31 are not considered relevant, since annual crops are not typically established under significant canopy cover.
-
-  If no tree cover is indicated for a plot by the end of 2020, **Whisp will categorize the deforestation risk as low.**
-
-  If one or more tree cover datasets indicate tree cover on a plot by the end of 2020, and commodity datasets indicate agricultural use by the same date, **Whisp will categorize the deforestation risk as low.**
-
-  If tree cover is present and no agricultural use is recorded by the end of 2020, Whisp evaluates disturbance datasets after 2020-12-31:
-  - If deforestation or degradation is detected, **Whisp will categorize the deforestation risk as high.**
-  - If no such disturbances are detected, the **Whisp output will be "More info needed"**, as the available evidence is insufficient for a definitive classification.
+  For annual crops, Whisp applies the same decision tree without question 3: disturbances before 2020-12-31 are not considered, since annual crops are not typically established under significant canopy cover. A plot with tree cover and no commodity in 2020 therefore goes straight to the disturbances after 2020-12-31: if any are reported, **Whisp will categorize the deforestation risk as high**; if none, the **Whisp output will be "More info needed"**.
 
   *The decision tree for **Timber** (click the image for full size):*
   [![Timber decision tree](https://raw.githubusercontent.com/forestdatapartnership/whisp/main/docs/images/decision_tree_timber_2026_12_17.png)](https://raw.githubusercontent.com/forestdatapartnership/whisp/main/docs/images/decision_tree_timber_2026_12_17.png)
@@ -169,7 +161,7 @@ Each risk column holds one of the values `low`, `high` or `more_info_needed` (sh
 
   The decision trees are defined in [risk.py](https://github.com/forestdatapartnership/whisp/blob/main/src/openforis_whisp/risk.py) (`DECISION_TREES`; the timber one is `TIMBER_ROOT_TREE`). `openforis_whisp.decision_tree_recipe()` returns each one as data (the questions, the columns each uses, the end points, and each indicator's default threshold and datasets), for anyone rebuilding or displaying a decision tree.
 
-  The decision trees will change over time as data and methods improve; the [release notes](https://github.com/forestdatapartnership/whisp/releases) list what changed in each version. Indicator and risk columns may change too: new columns are added alongside the old ones, which are kept for a while and flagged as deprecated in the release notes before they are removed.
+  The decision trees will change over time as data and methods improve, and indicator and risk columns may change too: new columns are added alongside the old ones, which are kept for a while and flagged as deprecated before they are removed. The [release notes](https://github.com/forestdatapartnership/whisp/releases) list what changed in each version.
 
 
 
@@ -197,8 +189,6 @@ Each risk column holds one of the values `low`, `high` or `more_info_needed` (sh
   ```
 
   To install a given version: `pip install openforis-whisp==3.0.0a25`. Results can still differ from an earlier run, as some datasets are updated over time.
-
-  The package relies upon the Google Earth Engine API being set up correctly using a registered cloud project.
 
   More info on Whisp can be found [here](https://openknowledge.fao.org/items/e9284dc7-4b19-4f9c-b3e1-e6c142585865)
 
@@ -255,7 +245,6 @@ pytest
 ```
 
 Notes:
-- The clone checks out `main`, the next release in progress. For a released version, check out its tag (for example `git checkout v3.0.0a25`) or, from 3.0.0a25, its `release/v<version>` branch.
 - `.env` is gitignored. Keep any keys or project names there or in environment variables, never in tracked files or notebook outputs.
 - The tests run real Earth Engine computations on a small fixture (about 50 plots), so they need the credentials and project above and take around a minute. The same tests run as a pre-commit hook on every commit.
 - If you want the tests to sign you out of Earth Engine afterwards (so every run starts with a fresh browser sign-in and no credentials stay on disk), set `WHISP_CLEAR_EE_CREDS=1` in `.env`. Off by default.
