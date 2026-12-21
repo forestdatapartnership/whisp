@@ -35,7 +35,7 @@
   ***Whisp*** can currently be used directly or implemented in your own code through three different pathways:
 
 
-  1. The [Whisp App](https://whisp.openforis.org/) has a simple interface for submitting plots, and its [API](https://whisp.openforis.org/api/docs) lets other software do the same. It handles up to 10,000 geometries per job ([current limits](https://whisp.openforis.org/api/config)) and needs no Google Earth Engine account, though the API can run on your own if you have one. API use is governed by the [Terms of Service](https://www.openforis.org/whisp-terms/). The code for the App and API is in a separate repository, [whisp-app](https://github.com/forestdatapartnership/whisp-app).
+  1. The [Whisp App](https://whisp.openforis.org/) has a simple interface for submitting plots, and its [API](https://whisp.openforis.org/api/docs) lets other software do the same. It handles up to 10,000 geometries per job ([current limits](https://whisp.openforis.org/api/config)) and needs no [Google Earth Engine](https://earthengine.google.com/) account, though the API can run on your own if you have one. API use is governed by the [Terms of Service](https://www.openforis.org/whisp-terms/). The code for the App and API is in a separate repository, [whisp-app](https://github.com/forestdatapartnership/whisp-app).
 
   2. [Whisp in Earthmap](https://whisp.earthmap.org/?aoi=WHISP&boundary=plot1&layers=%7B%22CocoaETH%22%3A%7B%22opacity%22%3A1%7D%2C%22JRCForestMask%22%3A%7B%22opacity%22%3A1%7D%2C%22planet_rgb%22%3A%7B%22opacity%22%3A1%2C%22date%22%3A%222020-12%22%7D%7D&map=%7B%22center%22%3A%7B%22lat%22%3A7%2C%22lng%22%3A4%7D%2C%22zoom%22%3A3%2C%22mapType%22%3A%22satellite%22%7D&statisticsOpen=true) supports the visualization of geometries on actual maps with the possibility to toggle different relevant map products around tree cover, commodities and deforestation. It is practical for demonstration purposes and spot checks of single geometries but not recommended for larger datasets.
 
@@ -188,7 +188,7 @@ Each risk column holds one of the values `low`, `high` or `more_info_needed` (sh
   ### Requirements for running the package <a name="whisp_requirements"></a>
 
   - A Google Earth Engine (GEE) account.
-  - A registered cloud GEE project.
+  - A registered cloud GEE project (see [Earth Engine access](https://developers.google.com/earth-engine/guides/access)).
   - Some experience in Python or a similar language.
 
 
@@ -202,7 +202,7 @@ Each risk column holds one of the values `low`, `high` or `more_info_needed` (sh
 
   To install a given version: `pip install openforis-whisp==3.0.0a25`. Results can still differ from an earlier run, as some datasets are updated over time.
 
-  The package relies upon the google earth engine api being setup correctly using a registered cloud project.
+  The package relies upon the Google Earth Engine API being set up correctly using a registered cloud project.
 
   More info on Whisp can be found [here](https://openknowledge.fao.org/items/e9284dc7-4b19-4f9c-b3e1-e6c142585865)
 
