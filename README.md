@@ -43,6 +43,8 @@
 
   Other tools build on Whisp, such as the [QGIS plugin](https://plugins.qgis.org/plugins/whisp_plugin/), the [Open Foris Ground](https://www.openforis.org/ground/) mobile app and [dashboard templates](https://github.com/forestdatapartnership/whisp-dashboards); see the [Open Foris Whisp page](https://www.openforis.org/solutions/whisp/) for the full set.
 
+  To prepare or check plot files before running Whisp (for example converting spreadsheets, KML or shapefiles to GeoJSON, fixing geometries or removing duplicates), free browser tools such as [GeoRoots](https://georoots.eu/) can help.
+
   Whisp is open source under the MIT License, which allows commercial use. Data layers come from third-party providers with their own terms (see the [layers description](https://github.com/forestdatapartnership/whisp/blob/main/layers_description.md)).
 
 
@@ -142,7 +144,7 @@ Each risk column holds one of the values `low`, `high` or `more_info_needed` (sh
 
 
   *The decision tree for **Annual Crops**:*
-  [![Annual crop decision tree](https://raw.githubusercontent.com/forestdatapartnership/whisp/main/docs/images/decision_tree_annual_crops_2026_12_17.png)](https://raw.githubusercontent.com/forestdatapartnership/whisp/main/docs/images/decision_tree_annual_crops_2026_12_17.png)
+  [![Annual crop decision tree](https://raw.githubusercontent.com/forestdatapartnership/whisp/main/docs/images/decision_tree_annual_crops_2026_12_21.png)](https://raw.githubusercontent.com/forestdatapartnership/whisp/main/docs/images/decision_tree_annual_crops_2026_12_21.png)
 
   For annual crops, Whisp applies the same general framework based on tree cover, commodity, and disturbance datasets. However, disturbances before 2020-12-31 are not considered relevant, since annual crops are not typically established under significant canopy cover.
 
