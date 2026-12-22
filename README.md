@@ -128,7 +128,7 @@ Each risk column holds one of the values `low`, `high` or `more_info_needed` (sh
 
   *The decision tree for **Perennial Crops**:*
 
-  **Version note:** this decision tree may not be the one the Whisp App and API apply (they run ![the version shown at whisp.openforis.org/api/config](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fwhisp.openforis.org%2Fapi%2Fconfig&query=%24.openforisWhispVersion&label=version&color=blue)). [Details](#whisp_version)
+  ![the version shown at whisp.openforis.org/api/config](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fwhisp.openforis.org%2Fapi%2Fconfig&query=%24.openforisWhispVersion&label=Whisp%20App%20and%20API%20run&color=blue) **This decision tree may differ.** [Why](#whisp_version)
 
   [![Perennial crop decision tree](https://raw.githubusercontent.com/forestdatapartnership/whisp/main/docs/images/decision_tree_perennial_crops_2026_12_17.png)](https://raw.githubusercontent.com/forestdatapartnership/whisp/main/docs/images/decision_tree_perennial_crops_2026_12_17.png)
 
@@ -146,7 +146,7 @@ Each risk column holds one of the values `low`, `high` or `more_info_needed` (sh
 
   *The decision tree for **Annual Crops**:*
 
-  **Version note:** this decision tree may not be the one the Whisp App and API apply (they run ![the version shown at whisp.openforis.org/api/config](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fwhisp.openforis.org%2Fapi%2Fconfig&query=%24.openforisWhispVersion&label=version&color=blue)). [Details](#whisp_version)
+  ![the version shown at whisp.openforis.org/api/config](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fwhisp.openforis.org%2Fapi%2Fconfig&query=%24.openforisWhispVersion&label=Whisp%20App%20and%20API%20run&color=blue) **This decision tree may differ.** [Why](#whisp_version)
 
   [![Annual crop decision tree](https://raw.githubusercontent.com/forestdatapartnership/whisp/main/docs/images/decision_tree_annual_crops_2026_12_21.png)](https://raw.githubusercontent.com/forestdatapartnership/whisp/main/docs/images/decision_tree_annual_crops_2026_12_21.png)
 
@@ -154,7 +154,7 @@ Each risk column holds one of the values `low`, `high` or `more_info_needed` (sh
 
   *The decision tree for **Timber** (click the image for full size):*
 
-  **Version note:** this decision tree may not be the one the Whisp App and API apply (they run ![the version shown at whisp.openforis.org/api/config](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fwhisp.openforis.org%2Fapi%2Fconfig&query=%24.openforisWhispVersion&label=version&color=blue)). [Details](#whisp_version)
+  ![the version shown at whisp.openforis.org/api/config](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fwhisp.openforis.org%2Fapi%2Fconfig&query=%24.openforisWhispVersion&label=Whisp%20App%20and%20API%20run&color=blue) **This decision tree may differ.** [Why](#whisp_version)
 
   [![Timber decision tree](https://raw.githubusercontent.com/forestdatapartnership/whisp/main/docs/images/decision_tree_timber_2026_12_17.png)](https://raw.githubusercontent.com/forestdatapartnership/whisp/main/docs/images/decision_tree_timber_2026_12_17.png)
 
