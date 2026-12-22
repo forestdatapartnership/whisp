@@ -7,7 +7,8 @@
 
   ![Whisp_OpenForis_Banner_Github](https://github.com/user-attachments/assets/84f002fe-1848-46a1-814d-3949c22728cb)
 
-  <a name="whisp_version"></a>**The Whisp App and API run ![the version shown at whisp.openforis.org/api/config](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fwhisp.openforis.org%2Fapi%2Fconfig&query=%24.openforisWhispVersion&label=version&color=blue).** The decision trees on this page may be for a different version. For that one, see its [release branch](https://github.com/forestdatapartnership/whisp/branches/all?query=release%2F) or its page on [PyPI](https://pypi.org/project/openforis-whisp/#history).
+  > [!NOTE]
+  > <a name="whisp_version"></a>**The Whisp App and API run ![the version shown at whisp.openforis.org/api/config](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fwhisp.openforis.org%2Fapi%2Fconfig&query=%24.openforisWhispVersion&label=version&color=blue).** The decision trees on this page may be for a different version. For that one, see its [release branch](https://github.com/forestdatapartnership/whisp/branches/all?query=release%2F) or its page on [PyPI](https://pypi.org/project/openforis-whisp/#history).
 
   ## Convergence of Evidence <a name="whisp_coe"></a>
   ***Whisp*** stands for "***Wh****at* ***is*** *in that* ***p****lot*"?
