@@ -7,7 +7,7 @@
 
   ![Whisp_OpenForis_Banner_Github](https://github.com/user-attachments/assets/84f002fe-1848-46a1-814d-3949c22728cb)
 
-  **Version note.** <a name="whisp_version"></a> The decision trees on this page may not be the ones the Whisp App and API apply. On GitHub this page is the development version, which can be ahead of them. They currently run ![the version shown at whisp.openforis.org/api/config](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fwhisp.openforis.org%2Fapi%2Fconfig&query=%24.openforisWhispVersion&label=version&color=blue). For that version's decision trees, see its page on [PyPI](https://pypi.org/project/openforis-whisp/#history); for its code, see its [release branch](https://github.com/forestdatapartnership/whisp/branches/all?query=release%2F) on GitHub.
+  **Version note.** <a name="whisp_version"></a> The decision trees on this page may differ from the ones the Whisp App and API apply: on GitHub this page is the development version, which can be ahead. For theirs, see the [release branch](https://github.com/forestdatapartnership/whisp/branches/all?query=release%2F) for ![the version shown at whisp.openforis.org/api/config](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fwhisp.openforis.org%2Fapi%2Fconfig&query=%24.openforisWhispVersion&label=version&color=blue), or that version's page on [PyPI](https://pypi.org/project/openforis-whisp/#history).
 
   ## Convergence of Evidence <a name="whisp_coe"></a>
   ***Whisp*** stands for "***Wh****at* ***is*** *in that* ***p****lot*"?
@@ -128,7 +128,7 @@ Each risk column holds one of the values `low`, `high` or `more_info_needed` (sh
 
   *The decision tree for **Perennial Crops**:*
 
-  ![the version shown at whisp.openforis.org/api/config](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fwhisp.openforis.org%2Fapi%2Fconfig&query=%24.openforisWhispVersion&label=Whisp%20App%20and%20API%20run&color=blue) **This decision tree may differ.** [Why](#whisp_version)
+  **This decision tree may differ from the Whisp App and API.** For theirs, see the [release branch](https://github.com/forestdatapartnership/whisp/branches/all?query=release%2F) for ![the version shown at whisp.openforis.org/api/config](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fwhisp.openforis.org%2Fapi%2Fconfig&query=%24.openforisWhispVersion&label=version&color=blue).
 
   [![Perennial crop decision tree](https://raw.githubusercontent.com/forestdatapartnership/whisp/main/docs/images/decision_tree_perennial_crops_2026_12_17.png)](https://raw.githubusercontent.com/forestdatapartnership/whisp/main/docs/images/decision_tree_perennial_crops_2026_12_17.png)
 
@@ -146,7 +146,7 @@ Each risk column holds one of the values `low`, `high` or `more_info_needed` (sh
 
   *The decision tree for **Annual Crops**:*
 
-  ![the version shown at whisp.openforis.org/api/config](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fwhisp.openforis.org%2Fapi%2Fconfig&query=%24.openforisWhispVersion&label=Whisp%20App%20and%20API%20run&color=blue) **This decision tree may differ.** [Why](#whisp_version)
+  **This decision tree may differ from the Whisp App and API.** For theirs, see the [release branch](https://github.com/forestdatapartnership/whisp/branches/all?query=release%2F) for ![the version shown at whisp.openforis.org/api/config](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fwhisp.openforis.org%2Fapi%2Fconfig&query=%24.openforisWhispVersion&label=version&color=blue).
 
   [![Annual crop decision tree](https://raw.githubusercontent.com/forestdatapartnership/whisp/main/docs/images/decision_tree_annual_crops_2026_12_21.png)](https://raw.githubusercontent.com/forestdatapartnership/whisp/main/docs/images/decision_tree_annual_crops_2026_12_21.png)
 
@@ -154,7 +154,7 @@ Each risk column holds one of the values `low`, `high` or `more_info_needed` (sh
 
   *The decision tree for **Timber** (click the image for full size):*
 
-  ![the version shown at whisp.openforis.org/api/config](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fwhisp.openforis.org%2Fapi%2Fconfig&query=%24.openforisWhispVersion&label=Whisp%20App%20and%20API%20run&color=blue) **This decision tree may differ.** [Why](#whisp_version)
+  **This decision tree may differ from the Whisp App and API.** For theirs, see the [release branch](https://github.com/forestdatapartnership/whisp/branches/all?query=release%2F) for ![the version shown at whisp.openforis.org/api/config](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fwhisp.openforis.org%2Fapi%2Fconfig&query=%24.openforisWhispVersion&label=version&color=blue).
 
   [![Timber decision tree](https://raw.githubusercontent.com/forestdatapartnership/whisp/main/docs/images/decision_tree_timber_2026_12_17.png)](https://raw.githubusercontent.com/forestdatapartnership/whisp/main/docs/images/decision_tree_timber_2026_12_17.png)
 
