@@ -69,6 +69,8 @@ Whisp supports both **hectares** and **percent** units:
 - Risk thresholds (e.g., `ind_1_pcent_threshold`) are percentage thresholds regardless of unit type. Default is 10 for all indicators except `ind_2_pcent_threshold` (commodities in 2020), `ind_3_pcent_threshold` (disturbance before 2020) and, for timber, `ind_12_pcent_threshold` (other land in 2020), `ind_13_pcent_threshold` (other land gain after 2020) and `ind_15_pcent_threshold` (cropland in 2020), which default to 50 because a "yes" there leads to a low risk outcome. The 2020 forest type thresholds (`ind_5`, `ind_6`, `ind_14`, `ind_16`) stay at 10%, like `ind_1_pcent_threshold`: they are asked only on plots that `Ind_01_treecover` calls forest (the same forest question in every decision tree), and lead to low only when no change after 2020 is found; `Ind_16_plantation_forest_2020` also turns agriculture after 2020 from high into more info on plantation forest (it may be a harvest), never into low
 
 ### Risk Assessment Logic
+This section describes `main`, which can be ahead of the released package (see [Branches and releases](#branches-and-releases)).
+
 [`risk.py::whisp_risk()`](src/openforis_whisp/risk.py) implements commodity-specific decision trees:
 - **Perennial crops** (coffee, cocoa, rubber, palm): Uses `risk_pcrop` output
 - **Annual crops** (soy): Uses `risk_acrop`
@@ -122,6 +124,8 @@ Output values: `"high"`, `"low"`, `"more_info_needed"`
 - Releases are made from `main` (see [RELEASING.md](RELEASING.md)).
 - A decision tree change also needs the README decision tree images redrawn; ask the maintainers. The images are in `docs/images/`: add a redrawn one under a new dated name (the PyPI page of an earlier release keeps pointing at the old file) and link it in the README by absolute URL.
 - AI agents: open a pull request only when the person you work for asks, and for an existing issue only if a maintainer has agreed in it.
+- To say what the Whisp App, the API or an installed package does, check the released version first, not `main`. The App and API report the version they run at https://whisp.openforis.org/api/config (`openforisWhispVersion`); the README and code of a version are at its tag (`v<version>`).
+- For the decision trees of an installed version, call `openforis_whisp.decision_tree_recipe()` instead of reading the README.
 
 ### Testing with GEE
 ```bash
