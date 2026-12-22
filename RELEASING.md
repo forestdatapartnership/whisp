@@ -1,7 +1,7 @@
 # Releasing
 
 `pyproject.toml` is the only place the version lives. Releases are tagged on
-`main` — there are no `release/*` branches.
+`main`, and each one gets a `release/v<version>` branch (see below).
 
 **Publishing to PyPI is irreversible.** A version can never be re-uploaded, even
 after deleting it. If something is wrong, go forward to the next version.
@@ -32,6 +32,31 @@ the version, date and PR numbers, to `CHANGELOG.md` in the version bump commit. 
 typed into `whats-new` goes above them, in both places.
 
 The bump leaves `main` one version ahead of the newest tag.
+
+## Release branch
+
+The last step of the workflow cuts `release/v<version>` from the tag and, on that branch
+only, pins the notebooks to the released version (the install line and the "Open in Colab"
+badge). The tag stays the exact released code; the branch is the tag plus that one commit.
+The step is allowed to fail without failing the release, so check that the branch is there.
+By hand:
+
+```bash
+V=3.0.0a26   # the released version
+# -b keeps the notebooks' line endings as they are when this is run on Windows
+git checkout -b "release/v$V" "v$V"
+sed -b -i -E "s/pip install( --pre)?( --upgrade)? openforis-whisp/pip install openforis-whisp==$V/" notebooks/*.ipynb
+sed -b -i "s#/blob/main/notebooks/#/blob/release/v$V/notebooks/#g" notebooks/*.ipynb
+git commit -am "Pin the notebooks to v$V"
+git push origin "release/v$V"
+```
+
+These branches are kept for now, with no set limit (to reassess later); if older ones are
+deleted, the tags stay. A
+release branch holds the code of a release (the risk logic and the decision tree recipes),
+not its data: datasets in Earth Engine keep changing, so an old release run today can
+give different statistics. The notebooks on `main` install the newest release, so they
+can be ahead of it.
 
 ## Release by hand
 

@@ -7,7 +7,7 @@ It defines project-specific coding standards, architectural guidelines, and best
 ## Project Overview
 Whisp ("What is in that plot?") is a Python package for forest monitoring and deforestation risk assessment using Google Earth Engine (GEE). It implements the "Convergence of Evidence" approach by analyzing multiple satellite datasets to assess plots for compliance with deforestation-related regulations like EUDR.
 
-**Key capabilities**: Process GeoJSON geometries through GEE to extract zonal statistics from 50+ datasets covering tree cover, commodity plantations, and forest disturbances (before/after 2020), then apply risk algorithms for different commodities (coffee, cocoa, rubber, palm oil, soy, livestock, timber).
+**Key capabilities**: Process GeoJSON geometries through GEE to extract zonal statistics from 50+ datasets covering tree cover, commodity plantations, and forest disturbances (before/after 2020), then apply risk decision trees for different commodities (coffee, cocoa, rubber, palm oil, soy, livestock, timber).
 
 ### Deployment Ecosystem
 **CRITICAL**: This package powers multiple production systems. Breaking changes impact:
@@ -115,6 +115,13 @@ Output values: `"high"`, `"low"`, `"more_info_needed"`
 2. Consider impact on downstream systems (QGIS plugin, dashboards, Whisp Map)
 3. Maintain backward compatibility or version changes appropriately
 4. Document breaking changes clearly for API consumers
+
+### Branches and releases
+- `main` is the trunk: pull requests target it, and it holds the next release in progress, so it is often ahead of PyPI.
+- Releases are tagged (`v<version>`); since 3.0.0a25 each release also gets a `release/v<version>` branch with its notebooks pinned to that version. Don't commit to or open pull requests against release branches.
+- Releases are made from `main` (see [RELEASING.md](RELEASING.md)).
+- A decision tree change also needs the README decision tree images redrawn; ask the maintainers. The images are in `docs/images/`: add a redrawn one under a new dated name (the PyPI page of an earlier release keeps pointing at the old file) and link it in the README by absolute URL.
+- AI agents: open a pull request only when the person you work for asks, and for an existing issue only if a maintainer has agreed in it.
 
 ### Testing with GEE
 ```bash

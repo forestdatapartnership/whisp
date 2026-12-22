@@ -7,6 +7,8 @@
 
   ![Whisp_OpenForis_Banner_Github](https://github.com/user-attachments/assets/84f002fe-1848-46a1-814d-3949c22728cb)
 
+  > `main` holds the next release in progress, so it is often ahead of the package on [PyPI](https://pypi.org/project/openforis-whisp/). To match or build on a released version, use its [tag](https://github.com/forestdatapartnership/whisp/tags) (for example `v3.0.0a25`) or, from 3.0.0a25, its `release/v<version>` branch, whose notebooks install that version.
+
   ## Convergence of Evidence <a name="whisp_coe"></a>
   ***Whisp*** stands for "***Wh****at* ***is*** *in that* ***p****lot*"?
 
@@ -33,13 +35,15 @@
   ***Whisp*** can currently be used directly or implemented in your own code through three different pathways:
 
 
-  1. The [Whisp App](https://whisp.openforis.org/) has a simple interface for submitting plots, and its [API](https://whisp.openforis.org/api/docs) lets other software do the same. It handles up to 10,000 geometries per job ([current limits](https://whisp.openforis.org/api/config)) and needs no Google Earth Engine account, though the API can run on your own if you have one. API use is governed by the [Terms of Service](https://www.openforis.org/whisp-terms/). The code for the App and API is in a separate repository, [whisp-app](https://github.com/forestdatapartnership/whisp-app).
+  1. The [Whisp App](https://whisp.openforis.org/) has a simple interface for submitting plots, and its [API](https://whisp.openforis.org/api/docs) lets other software do the same. It handles up to 10,000 geometries per job ([current limits](https://whisp.openforis.org/api/config)) and needs no [Google Earth Engine](https://earthengine.google.com/) account, though the API can run on your own if you have one. API use is governed by the [Terms of Service](https://www.openforis.org/whisp-terms/). The code for the App and API is in a separate repository, [whisp-app](https://github.com/forestdatapartnership/whisp-app).
 
   2. [Whisp in Earthmap](https://whisp.earthmap.org/?aoi=WHISP&boundary=plot1&layers=%7B%22CocoaETH%22%3A%7B%22opacity%22%3A1%7D%2C%22JRCForestMask%22%3A%7B%22opacity%22%3A1%7D%2C%22planet_rgb%22%3A%7B%22opacity%22%3A1%2C%22date%22%3A%222020-12%22%7D%7D&map=%7B%22center%22%3A%7B%22lat%22%3A7%2C%22lng%22%3A4%7D%2C%22zoom%22%3A3%2C%22mapType%22%3A%22satellite%22%7D&statisticsOpen=true) supports the visualization of geometries on actual maps with the possibility to toggle different relevant map products around tree cover, commodities and deforestation. It is practical for demonstration purposes and spot checks of single geometries but not recommended for larger datasets.
 
   3. The [Whisp python package](https://pypi.org/project/openforis-whisp/) is the code in this repository. It runs the analysis behind the Whisp App and API, described below, and can be used directly for datasets of any size, especially those with more than 10,000 geometries, or for [adding your own data layers](#whisp_add_data). The [Colab Notebook](https://github.com/forestdatapartnership/whisp/blob/main/notebooks/Colab_whisp_geojson_to_csv.ipynb) shows an example with a geojson input, and [Whisp notebooks](#whisp_notebooks) has further options.
 
   Other tools build on Whisp, such as the [QGIS plugin](https://plugins.qgis.org/plugins/whisp_plugin/), the [Open Foris Ground](https://www.openforis.org/ground/) mobile app and [dashboard templates](https://github.com/forestdatapartnership/whisp-dashboards); see the [Open Foris Whisp page](https://www.openforis.org/solutions/whisp/) for the full set.
+
+  To prepare or check plot files before running Whisp (for example converting spreadsheets, KML or shapefiles to GeoJSON, fixing geometries or removing duplicates), free browser tools such as [GeoRoots](https://georoots.eu/) can help.
 
   Whisp is open source under the MIT License, which allows commercial use. Data layers come from third-party providers with their own terms (see the [layers description](https://github.com/forestdatapartnership/whisp/blob/main/layers_description.md)).
 
@@ -49,9 +53,11 @@
 
   ### Whisp risk assessment <a name="whisp_risk"></a>
 
+  The core of Whisp is the statistics table. The decision trees below are included as examples of how to read it to estimate deforestation risk, and you are free to build your own. If the table holds the information you need, this can be done in a spreadsheet such as Excel or with simple code; the python package also lets you [add your own data](#whisp_add_data). Further options for this in the Whisp App and API are planned for 2027.
+
   For all commodities:
 
-  1) Was there forest in 2020? (`Ind_01_treecover`; the name dates from when it read tree cover maps, it now reads forest maps)
+  1) Was there tree cover in 2020? (`Ind_01_treecover`)
   2) Were there commodities or other agricultural uses in 2020? (`Ind_02_commodities`)
   3) Were there disturbances (degradation or deforestation) until 2020-12-31? (`Ind_03_disturbance_before_2020`, perennial crops only)
   4) Were there disturbances from 2021-01-01 onward? (`Ind_04_disturbance_after_2020`)
@@ -72,11 +78,13 @@
 
   A question is answered "yes" for a plot when any one of its datasets covers more than a set share of the plot area. The default is 10%.
 
+  A "yes" reports what the maps show, and maps can be wrong. Question 1 uses only the forest maps among the tree cover datasets, and these can still take tree crops or agroforestry for forest, which is why questions 2 and 3 follow.
+
   Five indicators have a higher default of 50%, since a "yes" to these leads to a low risk outcome: `Ind_02_commodities`, `Ind_03_disturbance_before_2020`, `Ind_12_other_land_2020`, `Ind_13_other_land_gain_after_2020` and `Ind_15_cropland_2020`.
 
   For point locations any non-zero value counts. To change a threshold in python, use the `ind_N_pcent_threshold` arguments of `whisp_risk` (N is the number in the indicator name, e.g. `ind_2_pcent_threshold`).
 
-  The Whisp algorithm outputs multiple statistical columns with disaggregated data from the input datasets, followed by aggregated indicator columns, and the final risk assessment columns.
+  Whisp outputs multiple statistical columns with disaggregated data from the input datasets, followed by aggregated indicator columns, and the final risk assessment columns.
     All output columns from Whisp are described in the [result fields reference](https://whisp.openforis.org/docs/reference/result-fields).
 
   Occasionally a dataset can't be read from Earth Engine (an asset has moved or gone empty). Rather than failing the whole run, Whisp skips it and records its name in the `whisp_processing_metadata` column, under `unavailable_datasets`. If a skipped dataset is one the risk assessment uses, `whisp_risk` warns and also lists it under `risk_inputs_unavailable` in the same column, meaning the risk columns were worked out without that dataset.
@@ -116,147 +124,32 @@ The **relevant risk assessment column depends on the commodity** in question:
 
 Each risk column holds one of the values `low`, `high` or `more_info_needed` (shown as "Low", "High" and "More info needed" in the Whisp App).
 
-  **Note:** the diagrams below are drawn from `decision_tree_recipe()`, so they match the code. Each question names the indicator columns it reads; for the datasets behind each indicator, see the [layers description](https://github.com/forestdatapartnership/whisp/blob/main/layers_description.md).
+  **Note:** each box on the left of a diagram is one indicator and names its main datasets; the [layers description](https://github.com/forestdatapartnership/whisp/blob/main/layers_description.md) lists them all.
 
-  *The Whisp algorithm for **Perennial Crops** visualized:*
-  ```mermaid
-  flowchart TD
-      q1["Forest in 2020?<br/>Ind_01_treecover"]
-      q2["Commodity / agriculture in 2020?<br/>Ind_02_commodities"]
-      e2(["Low"])
-      q3["Disturbance before 2020?<br/>Ind_03_disturbance_before_2020"]
-      q4["Disturbance after 2020?<br/>Ind_04_disturbance_after_2020"]
-      e8(["More info needed"])
-      e3(["Low"])
-      q4 -->|yes| e8
-      q4 -->|no| e3
-      q5["Disturbance after 2020?<br/>Ind_04_disturbance_after_2020"]
-      e5(["High"])
-      e4(["More info needed"])
-      q5 -->|yes| e5
-      q5 -->|no| e4
-      q3 -->|yes| q4
-      q3 -->|no| q5
-      q2 -->|yes| e2
-      q2 -->|no| q3
-      e1(["Low"])
-      q1 -->|yes| q2
-      q1 -->|no| e1
-      classDef low fill:#DCEBE2,stroke:#3D8B5F,color:#18211C
-      classDef more fill:#F6E8C8,stroke:#B9831F,color:#18211C
-      classDef high fill:#F4D8D5,stroke:#C2403A,color:#18211C
-      class e2,e3,e1 low
-      class e8,e4 more
-      class e5 high
-  ```
+  *The decision tree for **Perennial Crops**:*
+  [![Perennial crop decision tree](https://raw.githubusercontent.com/forestdatapartnership/whisp/main/docs/images/decision_tree_perennial_crops_2026_12_17.png)](https://raw.githubusercontent.com/forestdatapartnership/whisp/main/docs/images/decision_tree_perennial_crops_2026_12_17.png)
 
   For perennial crops, Whisp assesses a deforestation risk for a plot of land based on the datasets for questions 1–4 on the presence of tree cover, agricultural use, and disturbances before and after 2020. The end-of-2020 date is used as the cutoff for regulatory frameworks such as the EU Deforestation Regulation (EUDR).
 
-  If no treecover dataset indicates any tree cover for a plot by the end of 2020, **Whisp will categorize the deforestation risk as low.**
+  If no tree cover dataset indicates any tree cover for a plot by the end of 2020, **Whisp will categorize the deforestation risk as low.**
 
-  If one or more treecover datasets indicate tree cover on a plot by the end of 2020, but a commodity dataset indicates agricultural use by the end of 2020, **Whisp will categorize the deforestation risk as low.**
+  If one or more tree cover datasets indicate tree cover on a plot by the end of 2020, but a commodity dataset indicates agricultural use by the end of 2020, **Whisp will categorize the deforestation risk as low.**
 
-  If one or more treecover datasets indicate tree cover on a plot by the end of 2020, no commodity datasets indicate agricultural use, but a disturbance dataset indicates disturbances before the end of 2020, **Whisp will categorize the deforestation risk as <u>low</u>.** This approach accounts for the characteristics of some perennial crops, which can be established under significant canopy cover (e.g. coffee, cocoa); disturbances prior to 2020 are interpreted as potential evidence of crop establishment before the end of 2020, and thus not considered high risk. The exception is where a disturbance after 2020-12-31 is also reported: a plot disturbed on both sides of the cut-off date may have regrown and been cleared again, so the **Whisp output will be "More info needed".**
+  If one or more tree cover datasets indicate tree cover on a plot by the end of 2020, no commodity datasets indicate agricultural use, but a disturbance dataset indicates disturbances before the end of 2020, **Whisp will categorize the deforestation risk as <u>low</u>.** This approach accounts for the characteristics of some perennial crops, which can be established under significant canopy cover (e.g. coffee, cocoa); disturbances prior to 2020 are interpreted as potential evidence of crop establishment before the end of 2020, and thus not considered high risk. The exception is where a disturbance after 2020-12-31 is also reported: a plot disturbed on both sides of the cut-off date may have regrown and been cleared again, so the **Whisp output will be "More info needed".**
 
-  Now, if the datasets for questions 1–3 indicate that there was tree cover, but no agriculture and no disturbances before or by the end of 2020, the Whisp algorithm checks whether degradation or deforestation have been reported in a disturbance dataset after 2020-12-31. If they have, **Whisp will categorize the deforestation risk as <u>high</u>.** <br>
-  However, under the same circumstances but with <u>no</u> disturbances reported after 2020-12-31 there is insufficient evidence and the **Whisp output will be "More info needed".** Such can be the case for, e.g., cocoa or coffee grown under the shade of treecover or agroforestry.
+  Now, if the datasets for questions 1–3 indicate that there was tree cover, but no agriculture and no disturbances before or by the end of 2020, the decision tree checks whether degradation or deforestation have been reported in a disturbance dataset after 2020-12-31. If they have, **Whisp will categorize the deforestation risk as <u>high</u>.** <br>
+  However, under the same circumstances but with <u>no</u> disturbances reported after 2020-12-31 there is insufficient evidence and the **Whisp output will be "More info needed".** Such can be the case for, e.g., cocoa or coffee grown under the shade of tree cover or agroforestry.
 
 
-  *The Whisp algorithm for **Annual Crops** visualized:*
-  ```mermaid
-  flowchart TD
-      q1["Forest in 2020?<br/>Ind_01_treecover"]
-      q2["Commodity / agriculture in 2020?<br/>Ind_02_commodities"]
-      e2(["Low"])
-      q3["Disturbance after 2020?<br/>Ind_04_disturbance_after_2020"]
-      e4(["High"])
-      e3(["More info needed"])
-      q3 -->|yes| e4
-      q3 -->|no| e3
-      q2 -->|yes| e2
-      q2 -->|no| q3
-      e1(["Low"])
-      q1 -->|yes| q2
-      q1 -->|no| e1
-      classDef low fill:#DCEBE2,stroke:#3D8B5F,color:#18211C
-      classDef more fill:#F6E8C8,stroke:#B9831F,color:#18211C
-      classDef high fill:#F4D8D5,stroke:#C2403A,color:#18211C
-      class e2,e1 low
-      class e3 more
-      class e4 high
-  ```
+  *The decision tree for **Annual Crops**:*
+  [![Annual crop decision tree](https://raw.githubusercontent.com/forestdatapartnership/whisp/main/docs/images/decision_tree_annual_crops_2026_12_21.png)](https://raw.githubusercontent.com/forestdatapartnership/whisp/main/docs/images/decision_tree_annual_crops_2026_12_21.png)
 
-  For annual crops, Whisp applies the same general framework based on tree cover, commodity, and disturbance datasets. However, disturbances before 2020-12-31 are not considered relevant, since annual crops are not typically established under significant canopy cover.
+  For annual crops, Whisp applies the same decision tree without question 3: disturbances before 2020-12-31 are not considered, since annual crops are not typically established under significant canopy cover. A plot with tree cover and no commodity in 2020 therefore goes straight to the disturbances after 2020-12-31: if any are reported, **Whisp will categorize the deforestation risk as high**; if none, the **Whisp output will be "More info needed"**.
 
-  If no tree cover is indicated for a plot by the end of 2020, **Whisp will categorize the deforestation risk as low.**
+  *The decision tree for **Timber** (click the image for full size):*
+  [![Timber decision tree](https://raw.githubusercontent.com/forestdatapartnership/whisp/main/docs/images/decision_tree_timber_2026_12_17.png)](https://raw.githubusercontent.com/forestdatapartnership/whisp/main/docs/images/decision_tree_timber_2026_12_17.png)
 
-  If one or more tree cover datasets indicate tree cover on a plot by the end of 2020, and commodity datasets indicate agricultural use by the same date, **Whisp will categorize the deforestation risk as low.**
-
-  If tree cover is present and no agricultural use is recorded by the end of 2020, Whisp evaluates disturbance datasets after 2020-12-31:
-  - If deforestation or degradation is detected, **Whisp will categorize the deforestation risk as high.**
-  - If no such disturbances are detected, the **Whisp output will be "More info needed"**, as the available evidence is insufficient for a definitive classification.
-
-  *The Whisp algorithm for **Timber** visualized:*
-  ```mermaid
-  flowchart TD
-      q1["Forest in 2020?<br/>Ind_01_treecover"]
-      q2["Agriculture after 2020?<br/>Ind_10_agri_after_2020"]
-      q3["Plantation forest in 2020?<br/>Ind_16_plantation_forest_2020"]
-      e23(["More info needed"])
-      e6(["High"])
-      q3 -->|yes| e23
-      q3 -->|no| e6
-      q4["Primary forest in 2020?<br/>Ind_05_primary_2020"]
-      q5["Converted into plantation forest after 2020?<br/>Ind_17_plantation_forest_gain_after_2020"]
-      e12(["High"])
-      q6["Became other land after 2020?<br/>Ind_13_other_land_gain_after_2020"]
-      e16(["Low"])
-      q7["Disturbed after 2020?<br/>Ind_04_disturbance_after_2020"]
-      e21(["More info needed"])
-      e2(["Low"])
-      q7 -->|yes| e21
-      q7 -->|no| e2
-      q6 -->|yes| e16
-      q6 -->|no| q7
-      q5 -->|yes| e12
-      q5 -->|no| q6
-      q8["Naturally regenerating or planted forest in 2020?<br/>Ind_06_nat_reg_forest_2020 or Ind_14_planted_forest_2020"]
-      q9["Converted into plantation forest after 2020?<br/>Ind_17_plantation_forest_gain_after_2020"]
-      e7(["High"])
-      e3(["Low"])
-      q9 -->|yes| e7
-      q9 -->|no| e3
-      q10["Plantation forest in 2020?<br/>Ind_16_plantation_forest_2020"]
-      e4(["Low"])
-      e19(["More info needed"])
-      q10 -->|yes| e4
-      q10 -->|no| e19
-      q8 -->|yes| q9
-      q8 -->|no| q10
-      q4 -->|yes| q5
-      q4 -->|no| q8
-      q2 -->|yes| q3
-      q2 -->|no| q4
-      q11["Other land in 2020?<br/>Ind_12_other_land_2020"]
-      e11(["Low"])
-      q12["Agriculture in 2020?<br/>Ind_02_commodities or Ind_15_cropland_2020"]
-      e1(["Low"])
-      e5(["More info needed"])
-      q12 -->|yes| e1
-      q12 -->|no| e5
-      q11 -->|yes| e11
-      q11 -->|no| q12
-      q1 -->|yes| q2
-      q1 -->|no| q11
-      classDef low fill:#DCEBE2,stroke:#3D8B5F,color:#18211C
-      classDef more fill:#F6E8C8,stroke:#B9831F,color:#18211C
-      classDef high fill:#F4D8D5,stroke:#C2403A,color:#18211C
-      class e16,e2,e3,e4,e11,e1 low
-      class e23,e21,e19,e5 more
-      class e6,e12,e7 high
-  ```
-
-  For timber, Whisp also assesses **degradation risk**: primary or naturally regenerating forest converted into plantation forest (tree crops such as oil palm and rubber count as agriculture, not plantation forest). "Forest in 2020" is the same question as for crops (`Ind_01_treecover`); the forest type questions follow on plots it calls forest. Each change after 2020 is measured within one dataset.
+  For timber, Whisp also assesses **degradation risk**: primary or naturally regenerating forest converted into plantation forest (tree crops such as oil palm and rubber count as agriculture, not plantation forest). The first question, "Tree cover in 2020?", is the same as for crops (`Ind_01_treecover`); only plots where it says yes (the forest maps show forest in 2020) get the forest type questions. Each change after 2020 is measured within one dataset.
 
   - Not forest in 2020: other land or agriculture in 2020 gives **low**; otherwise **more info needed**.
   - Forest in 2020 and agriculture after 2020: **high** (deforestation). The exception is a plot with plantation forest in 2020, which gives **more info needed**: plantation forest is cut and replanted as normal practice (a timber harvest), and the maps can read the bare ground as cropland or pasture until the new trees grow. This applies wherever plantation forest covers more than 10% of the plot, also next to another forest type.
@@ -268,7 +161,7 @@ Each risk column holds one of the values `low`, `high` or `more_info_needed` (sh
 
   The decision trees are defined in [risk.py](https://github.com/forestdatapartnership/whisp/blob/main/src/openforis_whisp/risk.py) (`DECISION_TREES`; the timber one is `TIMBER_ROOT_TREE`). `openforis_whisp.decision_tree_recipe()` returns each one as data (the questions, the columns each uses, the end points, and each indicator's default threshold and datasets), for anyone rebuilding or displaying a decision tree.
 
-  The decision trees will change over time as data and methods improve (as the timber one has since 3.0.0a24). Indicator and risk columns may change too: new columns are added alongside the old ones, which are kept for a while and flagged as deprecated in the release notes before they are removed.
+  The decision trees will change over time as data and methods improve, and indicator and risk columns may change too: new columns are added alongside the old ones, which are kept for a while and flagged as deprecated before they are removed. The [release notes](https://github.com/forestdatapartnership/whisp/releases) list what changed in each version.
 
 
 
@@ -283,7 +176,7 @@ Each risk column holds one of the values `low`, `high` or `more_info_needed` (sh
   ### Requirements for running the package <a name="whisp_requirements"></a>
 
   - A Google Earth Engine (GEE) account.
-  - A registered cloud GEE project.
+  - A registered cloud GEE project (see [Earth Engine access](https://developers.google.com/earth-engine/guides/access)).
   - Some experience in Python or a similar language.
 
 
@@ -295,8 +188,7 @@ Each risk column holds one of the values `low`, `high` or `more_info_needed` (sh
   pip install --pre openforis-whisp
   ```
 
-
-  The package relies upon the google earth engine api being setup correctly using a registered cloud project.
+  To install a given version: `pip install openforis-whisp==3.0.0a25`. Results can still differ from an earlier run, as some datasets are updated over time.
 
   More info on Whisp can be found [here](https://openknowledge.fao.org/items/e9284dc7-4b19-4f9c-b3e1-e6c142585865)
 
@@ -331,7 +223,8 @@ To add your own data directly you will need some coding experience as well as fa
 ## Contributing <a name="whisp_contribute"></a>
 
 Contributions are welcome!
-- Fork the repo, make changes, and open a pull request.
+- Fork the repo and open pull requests against `main`; release branches stay as released.
+- For anything beyond a small fix (a typo, a broken link, a clear bug), consider opening an issue first. A short exchange can save time on both sides, even with AI.
 - For adding new datasets to the codebase and for project-specific coding standards see [AGENTS.md](AGENTS.md)
 
 ### Developer setup <a name="whisp_dev_setup"></a>
@@ -383,5 +276,3 @@ Users can report violations of this Code of Conduct confidentially by contacting
 ## Feedback <a name="whisp_feedback"></a>
 - For issues or feature requests [open a GitHub issue](https://github.com/forestdatapartnership/whisp/issues).
 - For general questions, feedback or support, see the [Whisp FAQs](https://www.openforis.org/whisp-faqs/), ask on the [Open Foris forum](https://openforis.support/tags/whisp/) or email [open-foris@fao.org](mailto:open-foris@fao.org).
-
-We welcome all feedback and contributions!
