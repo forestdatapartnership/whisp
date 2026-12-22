@@ -9,7 +9,7 @@
 
   ![Whisp_OpenForis_Banner_Github](https://github.com/user-attachments/assets/84f002fe-1848-46a1-814d-3949c22728cb)
 
-  > **Which version are you reading?** <a name="whisp_version"></a> On GitHub, `main` is the development version. It can be ahead of the released package, so its decision trees and results may differ from what the Whisp App and API apply. The App and API report the version they run at [whisp.openforis.org/api/config](https://whisp.openforis.org/api/config) (`openforisWhispVersion`). For a released version, read its README on [PyPI](https://pypi.org/project/openforis-whisp/), or use its [tag](https://github.com/forestdatapartnership/whisp/tags) or, from 3.0.0a25, its `release/v<version>` branch, whose notebooks install that version.
+  > **Which version are you reading?** <a name="whisp_version"></a> On GitHub, `main` is the development version. It can be ahead of the released package, so its decision trees and results may differ from what the Whisp App and API apply. The App and API report the version they run at [whisp.openforis.org/api/config](https://whisp.openforis.org/api/config) (`openforisWhispVersion`). That is normally the latest release on PyPI, but not always. For a released version, read its README on [PyPI](https://pypi.org/project/openforis-whisp/), or use its [tag](https://github.com/forestdatapartnership/whisp/tags) or, from 3.0.0a25, its `release/v<version>` branch, whose notebooks install that version.
 
   ## Convergence of Evidence <a name="whisp_coe"></a>
   ***Whisp*** stands for "***Wh****at* ***is*** *in that* ***p****lot*"?

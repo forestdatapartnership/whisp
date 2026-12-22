@@ -124,7 +124,7 @@ Output values: `"high"`, `"low"`, `"more_info_needed"`
 - Releases are made from `main` (see [RELEASING.md](RELEASING.md)).
 - A decision tree change also needs the README decision tree images redrawn; ask the maintainers. The images are in `docs/images/`: add a redrawn one under a new dated name (the PyPI page of an earlier release keeps pointing at the old file) and link it in the README by absolute URL.
 - AI agents: open a pull request only when the person you work for asks, and for an existing issue only if a maintainer has agreed in it.
-- To say what the Whisp App, the API or an installed package does, check the released version first, not `main`. The App and API report the version they run at https://whisp.openforis.org/api/config (`openforisWhispVersion`); the README and code of a version are at its tag (`v<version>`).
+- To say what the Whisp App, the API or an installed package does, check the released version first, not `main`. The App and API report the version they run at https://whisp.openforis.org/api/config (`openforisWhispVersion`), which is normally the latest release on PyPI but not always; the README and code of a version are at its tag (`v<version>`).
 - For the decision trees of an installed version, call `openforis_whisp.decision_tree_recipe()` instead of reading the README.
 
 ### Testing with GEE
