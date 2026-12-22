@@ -10,7 +10,7 @@
 
   ![Whisp_OpenForis_Banner_Github](https://github.com/user-attachments/assets/84f002fe-1848-46a1-814d-3949c22728cb)
 
-  > **Does this page match the Whisp App?** <a name="whisp_version"></a> Not always: on GitHub it describes the development version, which can be ahead. The App [reports the version it uses](https://whisp.openforis.org/api/config) (first badge above). For the rules it applies, read that version's page on [PyPI](https://pypi.org/project/openforis-whisp/#history); it is normally the newest one, but not always. Developers: use the matching [tag](https://github.com/forestdatapartnership/whisp/tags) or `release/v<version>` branch.
+  **Does this page match the Whisp App?** <a name="whisp_version"></a> Not always: on GitHub it describes the development version, which can be ahead. The App [reports the version it uses](https://whisp.openforis.org/api/config) (first badge above). For the rules it applies, read that version's page on [PyPI](https://pypi.org/project/openforis-whisp/#history); it is normally the newest one, but not always. Developers: use the matching [tag](https://github.com/forestdatapartnership/whisp/tags) or `release/v<version>` branch.
 
   ## Convergence of Evidence <a name="whisp_coe"></a>
   ***Whisp*** stands for "***Wh****at* ***is*** *in that* ***p****lot*"?
@@ -131,7 +131,7 @@ Each risk column holds one of the values `low`, `high` or `more_info_needed` (sh
 
   *The decision tree for **Perennial Crops**:*
 
-  > On GitHub this diagram shows the development version, which can be ahead of the Whisp App (now on ![version the Whisp App uses](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fwhisp.openforis.org%2Fapi%2Fconfig&query=%24.openforisWhispVersion&label=version&color=blue)). See [does this page match the Whisp App?](#whisp_version)
+  **Development version:** on GitHub this diagram can be ahead of the Whisp App (now on ![version the Whisp App uses](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fwhisp.openforis.org%2Fapi%2Fconfig&query=%24.openforisWhispVersion&label=version&color=blue)). See [does this page match the Whisp App?](#whisp_version)
 
   [![Perennial crop decision tree](https://raw.githubusercontent.com/forestdatapartnership/whisp/main/docs/images/decision_tree_perennial_crops_2026_12_17.png)](https://raw.githubusercontent.com/forestdatapartnership/whisp/main/docs/images/decision_tree_perennial_crops_2026_12_17.png)
 
@@ -149,7 +149,7 @@ Each risk column holds one of the values `low`, `high` or `more_info_needed` (sh
 
   *The decision tree for **Annual Crops**:*
 
-  > On GitHub this diagram shows the development version, which can be ahead of the Whisp App (now on ![version the Whisp App uses](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fwhisp.openforis.org%2Fapi%2Fconfig&query=%24.openforisWhispVersion&label=version&color=blue)). See [does this page match the Whisp App?](#whisp_version)
+  **Development version:** on GitHub this diagram can be ahead of the Whisp App (now on ![version the Whisp App uses](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fwhisp.openforis.org%2Fapi%2Fconfig&query=%24.openforisWhispVersion&label=version&color=blue)). See [does this page match the Whisp App?](#whisp_version)
 
   [![Annual crop decision tree](https://raw.githubusercontent.com/forestdatapartnership/whisp/main/docs/images/decision_tree_annual_crops_2026_12_21.png)](https://raw.githubusercontent.com/forestdatapartnership/whisp/main/docs/images/decision_tree_annual_crops_2026_12_21.png)
 
@@ -157,7 +157,7 @@ Each risk column holds one of the values `low`, `high` or `more_info_needed` (sh
 
   *The decision tree for **Timber** (click the image for full size):*
 
-  > On GitHub this diagram shows the development version, which can be ahead of the Whisp App (now on ![version the Whisp App uses](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fwhisp.openforis.org%2Fapi%2Fconfig&query=%24.openforisWhispVersion&label=version&color=blue)). See [does this page match the Whisp App?](#whisp_version)
+  **Development version:** on GitHub this diagram can be ahead of the Whisp App (now on ![version the Whisp App uses](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fwhisp.openforis.org%2Fapi%2Fconfig&query=%24.openforisWhispVersion&label=version&color=blue)). See [does this page match the Whisp App?](#whisp_version)
 
   [![Timber decision tree](https://raw.githubusercontent.com/forestdatapartnership/whisp/main/docs/images/decision_tree_timber_2026_12_17.png)](https://raw.githubusercontent.com/forestdatapartnership/whisp/main/docs/images/decision_tree_timber_2026_12_17.png)
 
