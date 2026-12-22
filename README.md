@@ -7,7 +7,8 @@
 
   ![Whisp_OpenForis_Banner_Github](https://github.com/user-attachments/assets/84f002fe-1848-46a1-814d-3949c22728cb)
 
-  > `main` holds the next release in progress, so it is often ahead of the package on [PyPI](https://pypi.org/project/openforis-whisp/). To match or build on a released version, use its [tag](https://github.com/forestdatapartnership/whisp/tags) (for example `v3.0.0a25`) or, from 3.0.0a25, its `release/v<version>` branch, whose notebooks install that version.
+  > [!NOTE]
+  > <a name="whisp_version"></a>**The Whisp App and API run ![the version shown at whisp.openforis.org/api/config](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fwhisp.openforis.org%2Fapi%2Fconfig&query=%24.openforisWhispVersion&label=version&color=blue).** The decision trees on this page may be for a different version. For that one, see its [release branch](https://github.com/forestdatapartnership/whisp/branches/all?query=release%2F) or its page on [PyPI](https://pypi.org/project/openforis-whisp/#history).
 
   ## Convergence of Evidence <a name="whisp_coe"></a>
   ***Whisp*** stands for "***Wh****at* ***is*** *in that* ***p****lot*"?
@@ -127,6 +128,9 @@ Each risk column holds one of the values `low`, `high` or `more_info_needed` (sh
   **Note:** each box on the left of a diagram is one indicator and names its main datasets; the [layers description](https://github.com/forestdatapartnership/whisp/blob/main/layers_description.md) lists them all.
 
   *The decision tree for **Perennial Crops**:*
+
+  **Whisp App and API run ![the version shown at whisp.openforis.org/api/config](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fwhisp.openforis.org%2Fapi%2Fconfig&query=%24.openforisWhispVersion&label=version&color=blue).** This decision tree may be for a different version: see the [release branches](https://github.com/forestdatapartnership/whisp/branches/all?query=release%2F).
+
   [![Perennial crop decision tree](https://raw.githubusercontent.com/forestdatapartnership/whisp/main/docs/images/decision_tree_perennial_crops_2026_12_17.png)](https://raw.githubusercontent.com/forestdatapartnership/whisp/main/docs/images/decision_tree_perennial_crops_2026_12_17.png)
 
   For perennial crops, Whisp assesses a deforestation risk for a plot of land based on the datasets for questions 1–4 on the presence of tree cover, agricultural use, and disturbances before and after 2020. The end-of-2020 date is used as the cutoff for regulatory frameworks such as the EU Deforestation Regulation (EUDR).
@@ -142,11 +146,17 @@ Each risk column holds one of the values `low`, `high` or `more_info_needed` (sh
 
 
   *The decision tree for **Annual Crops**:*
+
+  **Whisp App and API run ![the version shown at whisp.openforis.org/api/config](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fwhisp.openforis.org%2Fapi%2Fconfig&query=%24.openforisWhispVersion&label=version&color=blue).** This decision tree may be for a different version: see the [release branches](https://github.com/forestdatapartnership/whisp/branches/all?query=release%2F).
+
   [![Annual crop decision tree](https://raw.githubusercontent.com/forestdatapartnership/whisp/main/docs/images/decision_tree_annual_crops_2026_12_21.png)](https://raw.githubusercontent.com/forestdatapartnership/whisp/main/docs/images/decision_tree_annual_crops_2026_12_21.png)
 
   For annual crops, Whisp applies the same decision tree without question 3: disturbances before 2020-12-31 are not considered, since annual crops are not typically established under significant canopy cover. A plot with tree cover and no commodity in 2020 therefore goes straight to the disturbances after 2020-12-31: if any are reported, **Whisp will categorize the deforestation risk as high**; if none, the **Whisp output will be "More info needed"**.
 
   *The decision tree for **Timber** (click the image for full size):*
+
+  **Whisp App and API run ![the version shown at whisp.openforis.org/api/config](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fwhisp.openforis.org%2Fapi%2Fconfig&query=%24.openforisWhispVersion&label=version&color=blue).** This decision tree may be for a different version: see the [release branches](https://github.com/forestdatapartnership/whisp/branches/all?query=release%2F).
+
   [![Timber decision tree](https://raw.githubusercontent.com/forestdatapartnership/whisp/main/docs/images/decision_tree_timber_2026_12_17.png)](https://raw.githubusercontent.com/forestdatapartnership/whisp/main/docs/images/decision_tree_timber_2026_12_17.png)
 
   For timber, Whisp also assesses **degradation risk**: primary or naturally regenerating forest converted into plantation forest (tree crops such as oil palm and rubber count as agriculture, not plantation forest). The first question, "Tree cover in 2020?", is the same as for crops (`Ind_01_treecover`); only plots where it says yes (the forest maps show forest in 2020) get the forest type questions. Each change after 2020 is measured within one dataset.
