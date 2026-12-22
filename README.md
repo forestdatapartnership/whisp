@@ -3,13 +3,16 @@
   [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
   [![Data Protection Policy](https://img.shields.io/badge/Data_Protection_and_Privacy-FAO-lightblue.svg)](https://www.fao.org/contact-us/data-protection-and-privacy/en/)
   [![DOI](https://img.shields.io/badge/DOI-10.4060%2Fcd0957en-brightgreen.svg)](https://doi.org/10.4060/cd0957en)
-  [![Whisp App and API run](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fwhisp.openforis.org%2Fapi%2Fconfig&query=%24.openforisWhispVersion&label=Whisp%20App%20and%20API%20run&color=blue)](https://whisp.openforis.org/api/config)
-  [![Latest release on PyPI](https://img.shields.io/pypi/v/openforis-whisp?include_prereleases&label=latest%20release%20on%20PyPI)](https://pypi.org/project/openforis-whisp/)
+  [![Whisp App uses version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fwhisp.openforis.org%2Fapi%2Fconfig&query=%24.openforisWhispVersion&label=Whisp%20App%20uses%20version&color=blue)](https://whisp.openforis.org/api/config)
+  [![Newest published version](https://img.shields.io/pypi/v/openforis-whisp?include_prereleases&label=newest%20published%20version)](https://pypi.org/project/openforis-whisp/)
+  [![Development version on GitHub](https://img.shields.io/badge/dynamic/toml?url=https%3A%2F%2Fraw.githubusercontent.com%2Fforestdatapartnership%2Fwhisp%2Fmain%2Fpyproject.toml&query=%24.tool.poetry.version&label=development%20version%20on%20GitHub&color=orange)](https://github.com/forestdatapartnership/whisp)
 
 
   ![Whisp_OpenForis_Banner_Github](https://github.com/user-attachments/assets/84f002fe-1848-46a1-814d-3949c22728cb)
 
-  > **Which version are you reading?** <a name="whisp_version"></a> On GitHub, `main` is the development version. It can be ahead of the released package, so its decision trees and results may differ from what the Whisp App and API apply. The App and API report the version they run at [whisp.openforis.org/api/config](https://whisp.openforis.org/api/config) (`openforisWhispVersion`). That is normally the latest release on PyPI, but not always. For a released version, read its README on [PyPI](https://pypi.org/project/openforis-whisp/), or use its [tag](https://github.com/forestdatapartnership/whisp/tags) or, from 3.0.0a25, its `release/v<version>` branch, whose notebooks install that version.
+  > **Does this page match the Whisp App?** <a name="whisp_version"></a> On GitHub, this page describes the development version of Whisp, which can be newer than the version the Whisp App and its programming interface (API) use. So the decision trees below may show rules the App does not apply yet. The App and API report the version they use at [whisp.openforis.org/api/config](https://whisp.openforis.org/api/config) (the number after `openforisWhispVersion`). It is normally the newest published version, but not always. Each published version has its own page on [PyPI](https://pypi.org/project/openforis-whisp/#history): read the one with that number for the rules the App applies.
+  >
+  > Developers: to match or build on a published version, use its [tag](https://github.com/forestdatapartnership/whisp/tags) or, from 3.0.0a25, its `release/v<version>` branch, whose notebooks install that version.
 
   ## Convergence of Evidence <a name="whisp_coe"></a>
   ***Whisp*** stands for "***Wh****at* ***is*** *in that* ***p****lot*"?
@@ -129,9 +132,10 @@ Each risk column holds one of the values `low`, `high` or `more_info_needed` (sh
   **Note:** each box on the left of a diagram is one indicator and names its main datasets; the [layers description](https://github.com/forestdatapartnership/whisp/blob/main/layers_description.md) lists them all.
 
   *The decision tree for **Perennial Crops**:*
-  [![Perennial crop decision tree](https://raw.githubusercontent.com/forestdatapartnership/whisp/main/docs/images/decision_tree_perennial_crops_2026_12_17.png)](https://raw.githubusercontent.com/forestdatapartnership/whisp/main/docs/images/decision_tree_perennial_crops_2026_12_17.png)
 
-  > On GitHub `main`, this diagram can be ahead of the released package. The Whisp App and API currently run ![version the Whisp App and API run](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fwhisp.openforis.org%2Fapi%2Fconfig&query=%24.openforisWhispVersion&label=version&color=blue). See [which version you are reading](#whisp_version).
+  > On GitHub, this diagram shows the development version and may include rules the Whisp App does not apply yet. The App and API currently use version ![version the Whisp App uses](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fwhisp.openforis.org%2Fapi%2Fconfig&query=%24.openforisWhispVersion&label=version&color=blue). See [does this page match the Whisp App?](#whisp_version)
+
+  [![Perennial crop decision tree](https://raw.githubusercontent.com/forestdatapartnership/whisp/main/docs/images/decision_tree_perennial_crops_2026_12_17.png)](https://raw.githubusercontent.com/forestdatapartnership/whisp/main/docs/images/decision_tree_perennial_crops_2026_12_17.png)
 
   For perennial crops, Whisp assesses a deforestation risk for a plot of land based on the datasets for questions 1–4 on the presence of tree cover, agricultural use, and disturbances before and after 2020. The end-of-2020 date is used as the cutoff for regulatory frameworks such as the EU Deforestation Regulation (EUDR).
 
@@ -146,16 +150,18 @@ Each risk column holds one of the values `low`, `high` or `more_info_needed` (sh
 
 
   *The decision tree for **Annual Crops**:*
-  [![Annual crop decision tree](https://raw.githubusercontent.com/forestdatapartnership/whisp/main/docs/images/decision_tree_annual_crops_2026_12_21.png)](https://raw.githubusercontent.com/forestdatapartnership/whisp/main/docs/images/decision_tree_annual_crops_2026_12_21.png)
 
-  > On GitHub `main`, this diagram can be ahead of the released package. The Whisp App and API currently run ![version the Whisp App and API run](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fwhisp.openforis.org%2Fapi%2Fconfig&query=%24.openforisWhispVersion&label=version&color=blue). See [which version you are reading](#whisp_version).
+  > On GitHub, this diagram shows the development version and may include rules the Whisp App does not apply yet. The App and API currently use version ![version the Whisp App uses](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fwhisp.openforis.org%2Fapi%2Fconfig&query=%24.openforisWhispVersion&label=version&color=blue). See [does this page match the Whisp App?](#whisp_version)
+
+  [![Annual crop decision tree](https://raw.githubusercontent.com/forestdatapartnership/whisp/main/docs/images/decision_tree_annual_crops_2026_12_21.png)](https://raw.githubusercontent.com/forestdatapartnership/whisp/main/docs/images/decision_tree_annual_crops_2026_12_21.png)
 
   For annual crops, Whisp applies the same decision tree without question 3: disturbances before 2020-12-31 are not considered, since annual crops are not typically established under significant canopy cover. A plot with tree cover and no commodity in 2020 therefore goes straight to the disturbances after 2020-12-31: if any are reported, **Whisp will categorize the deforestation risk as high**; if none, the **Whisp output will be "More info needed"**.
 
   *The decision tree for **Timber** (click the image for full size):*
-  [![Timber decision tree](https://raw.githubusercontent.com/forestdatapartnership/whisp/main/docs/images/decision_tree_timber_2026_12_17.png)](https://raw.githubusercontent.com/forestdatapartnership/whisp/main/docs/images/decision_tree_timber_2026_12_17.png)
 
-  > On GitHub `main`, this diagram can be ahead of the released package. The Whisp App and API currently run ![version the Whisp App and API run](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fwhisp.openforis.org%2Fapi%2Fconfig&query=%24.openforisWhispVersion&label=version&color=blue). See [which version you are reading](#whisp_version).
+  > On GitHub, this diagram shows the development version and may include rules the Whisp App does not apply yet. The App and API currently use version ![version the Whisp App uses](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fwhisp.openforis.org%2Fapi%2Fconfig&query=%24.openforisWhispVersion&label=version&color=blue). See [does this page match the Whisp App?](#whisp_version)
+
+  [![Timber decision tree](https://raw.githubusercontent.com/forestdatapartnership/whisp/main/docs/images/decision_tree_timber_2026_12_17.png)](https://raw.githubusercontent.com/forestdatapartnership/whisp/main/docs/images/decision_tree_timber_2026_12_17.png)
 
   For timber, Whisp also assesses **degradation risk**: primary or naturally regenerating forest converted into plantation forest (tree crops such as oil palm and rubber count as agriculture, not plantation forest). The first question, "Tree cover in 2020?", is the same as for crops (`Ind_01_treecover`); only plots where it says yes (the forest maps show forest in 2020) get the forest type questions. Each change after 2020 is measured within one dataset.
 
